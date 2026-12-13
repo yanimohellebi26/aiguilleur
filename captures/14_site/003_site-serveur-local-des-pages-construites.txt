@@ -1,0 +1,116 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ timeout -s INT 900 .venv/bin/p
+ython -m http.server 8610 --bind 127.0.0.1 --directory site/dist
+Serving HTTP on 127.0.0.1 port 8610 (http://127.0.0.1:8610/) ...
+127.0.0.1 - - [13/Dec/2026 18:50:46] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:50:48] "GET /?accueil HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:50:48] "GET /donnees.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:50:48] "GET /aiguille.svg HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:50:48] "GET /polices/overpass-latin-wght-normal.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:50:48] "GET /style.css?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:50:48] "GET /app.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:50:48] "GET /polices/overpass-mono-latin-wght-normal.woff2 HTTP/1.1" 2
+00 -
+127.0.0.1 - - [13/Dec/2026 18:50:48] "GET /aiguille.svg HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:50:55] "GET /?console HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:50:55] "GET /donnees.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:50:55] "GET /style.css?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:50:55] "GET /aiguille.svg HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:50:55] "GET /app.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:50:55] "GET /polices/overpass-latin-wght-normal.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:50:55] "GET /polices/overpass-mono-latin-wght-normal.woff2 HTTP/1.1" 2
+00 -
+127.0.0.1 - - [13/Dec/2026 18:51:01] "GET /?laboratoire HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:01] "GET /aiguille.svg HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:01] "GET /style.css?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:01] "GET /donnees.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:01] "GET /polices/overpass-latin-wght-normal.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:01] "GET /app.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:08] "GET /?trafic HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:08] "GET /polices/overpass-latin-wght-normal.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:08] "GET /style.css?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:08] "GET /aiguille.svg HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:08] "GET /donnees.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:08] "GET /app.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:08] "GET /polices/overpass-mono-latin-wght-normal.woff2 HTTP/1.1" 2
+00 -
+127.0.0.1 - - [13/Dec/2026 18:51:14] "GET /?historique HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:14] "GET /polices/overpass-latin-wght-normal.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:14] "GET /style.css?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:14] "GET /donnees.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:14] "GET /app.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:14] "GET /aiguille.svg HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:14] "GET /polices/overpass-mono-latin-wght-normal.woff2 HTTP/1.1" 2
+00 -
+127.0.0.1 - - [13/Dec/2026 18:51:21] "GET /?catalogue HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:21] "GET /polices/overpass-latin-wght-normal.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:21] "GET /style.css?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:21] "GET /donnees.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:21] "GET /aiguille.svg HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:21] "GET /app.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:27] "GET /?traces HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:27] "GET /aiguille.svg HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:27] "GET /app.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:27] "GET /polices/overpass-latin-wght-normal.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:27] "GET /donnees.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:27] "GET /style.css?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:27] "GET /polices/overpass-mono-latin-wght-normal.woff2 HTTP/1.1" 2
+00 -
+127.0.0.1 - - [13/Dec/2026 18:51:34] "GET /?charge HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:34] "GET /donnees.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:34] "GET /style.css?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:34] "GET /aiguille.svg HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:34] "GET /polices/overpass-latin-wght-normal.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:34] "GET /app.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:40] "GET /?accueil HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:40] "GET /polices/overpass-latin-wght-normal.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:40] "GET /style.css?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:40] "GET /aiguille.svg HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:40] "GET /donnees.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:40] "GET /app.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:40] "GET /polices/overpass-mono-latin-wght-normal.woff2 HTTP/1.1" 2
+00 -
+127.0.0.1 - - [13/Dec/2026 18:51:46] "GET /?console HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:51:46] "GET /aiguille.svg HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:51:46] "GET /style.css?v=ddaedfc834 HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:51:46] "GET /polices/overpass-latin-wght-normal.woff2 HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:51:46] "GET /donnees.js?v=ddaedfc834 HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:51:46] "GET /app.js?v=ddaedfc834 HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:51:46] "GET /polices/overpass-mono-latin-wght-normal.woff2 HTTP/1.1" 3
+04 -
+127.0.0.1 - - [13/Dec/2026 18:52:05] "GET /?laboratoire HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:52:05] "GET /aiguille.svg HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:52:05] "GET /style.css?v=ddaedfc834 HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:52:05] "GET /donnees.js?v=ddaedfc834 HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:52:05] "GET /polices/overpass-latin-wght-normal.woff2 HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:52:05] "GET /app.js?v=ddaedfc834 HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:52:12] "GET /?trafic HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:52:12] "GET /polices/overpass-mono-latin-wght-normal.woff2 HTTP/1.1" 3
+04 -
+127.0.0.1 - - [13/Dec/2026 18:52:43] "GET /?historique HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:52:43] "GET /polices/overpass-latin-wght-normal.woff2 HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:52:43] "GET /aiguille.svg HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:52:43] "GET /donnees.js?v=ddaedfc834 HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:52:43] "GET /style.css?v=ddaedfc834 HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:52:43] "GET /app.js?v=ddaedfc834 HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:52:43] "GET /polices/overpass-mono-latin-wght-normal.woff2 HTTP/1.1" 3
+04 -
+127.0.0.1 - - [13/Dec/2026 18:52:48] "GET /?catalogue HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:52:53] "GET /?traces HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:52:58] "GET /?charge HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:52:58] "GET /style.css?v=ddaedfc834 HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:52:58] "GET /aiguille.svg HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:52:58] "GET /donnees.js?v=ddaedfc834 HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:52:58] "GET /polices/overpass-latin-wght-normal.woff2 HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:52:58] "GET /app.js?v=ddaedfc834 HTTP/1.1" 304 -
+127.0.0.1 - - [13/Dec/2026 18:53:04] "GET /?accueil HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:53:04] "GET /style.css?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:53:04] "GET /donnees.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:53:04] "GET /aiguille.svg HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:53:04] "GET /polices/overpass-latin-wght-normal.woff2 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:53:04] "GET /app.js?v=ddaedfc834 HTTP/1.1" 200 -
+127.0.0.1 - - [13/Dec/2026 18:53:04] "GET /polices/overpass-mono-latin-wght-normal.woff2 HTTP/1.1" 2
+00 -
+127.0.0.1 - - [13/Dec/2026 18:53:10] "GET /?console HTTP/1.1" 200 -
+
+Keyboard interrupt received, exiting.
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

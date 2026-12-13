@@ -1,0 +1,60 @@
+[server]
+address = "127.0.0.1"
+port = 8501
+showEmailPrompt = false     # pas de question au premier lancement
+enableStaticServing = true  # interface/static : polices servies par l'application, sans service extérieur
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"
+
+# Couleurs : un vert-gris de poste d'aiguillage pour la navigation, une page claire pour les données.
+# Les quatre couleurs des graphes sont celles des figures du rapport (bleu, orange, turquoise, jaune).
+[theme]
+base = "light"
+primaryColor = "#23624b"
+backgroundColor = "#f4f6f5"
+secondaryBackgroundColor = "#e6ebe8"
+textColor = "#1c2621"
+borderColor = "#d3dad6"
+dataframeBorderColor = "#dde3df"
+dataframeHeaderBackgroundColor = "#edf1ef"
+linkColor = "#23624b"
+codeBackgroundColor = "#e9eeeb"
+codeTextColor = "#1c2621"
+greenColor = "#1e8e5a"
+redColor = "#c8352e"
+orangeColor = "#c77700"
+blueColor = "#257de0"
+font = "Overpass, sans-serif"
+headingFont = "Overpass, sans-serif"
+codeFont = "Overpass Mono, monospace"
+codeFontSize = "0.82rem"
+headingFontWeights = [700, 650, 600, 600, 600, 600]
+metricValueFontWeight = 600
+baseRadius = "0.3rem"
+buttonRadius = "0.3rem"
+showWidgetBorder = true
+chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600"]
+
+[[theme.fontFaces]]
+family = "Overpass"
+url = "app/static/polices/overpass-latin-wght-normal.woff2"
+weight = "100 900"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Overpass Mono"
+url = "app/static/polices/overpass-mono-latin-wght-normal.woff2"
+weight = "300 700"
+style = "normal"
+
+[theme.sidebar]
+backgroundColor = "#26332c"
+secondaryBackgroundColor = "#33423a"
+textColor = "#e3eae5"
+primaryColor = "#f2b705"
+borderColor = "#3d4d44"
+codeBackgroundColor = "#33423a"

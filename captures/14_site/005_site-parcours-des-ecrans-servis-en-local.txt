@@ -1,0 +1,13 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ node outils/capture_web.mjs --
+url http://127.0.0.1:8610 --scenario scripts/sessions/site.json --groupe 14_site
+capture : captures/14_site/006_site-vue-d-ensemble-architecture-et-appel-rejoue-s.png
+capture : captures/14_site/007_site-console-appel-servi-par-un-fournisseur.png
+capture : captures/14_site/008_site-console-la-meme-requete-servie-par-le-cache.png
+capture : captures/14_site/009_site-console-repli-pendant-une-panne-du-fournisseu.png
+capture : captures/14_site/010_site-laboratoire-arret-apres-l-intention-et-appels.png
+capture : captures/14_site/011_site-trafic-rejoue-panne-d-un-fournisseur-en-cours.png
+capture : captures/14_site/012_site-historique-et-couts.png
+capture : captures/14_site/013_site-catalogue-et-classements.png
+capture : captures/14_site/014_site-traces-d-agents.png
+capture : captures/14_site/015_site-essais-de-charge.png
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

@@ -1,0 +1,14 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ scripts/verifier_site.sh https://aiguilleur-indol.
+vercel.app
+/                                                    200  text/html; charset=utf-8  5095 octets
+/index.html                                          200  text/html; charset=utf-8  5095 octets
+/app.js                                              200  application/javascript; charset=utf-8  47366 octets
+/donnees.js                                          200  application/javascript; charset=utf-8  209349 octets
+/style.css                                           200  text/css; charset=utf-8  10239 octets
+/aiguille.svg                                        200  image/svg+xml  357 octets
+/polices/overpass-latin-wght-normal.woff2            200  font/woff2  39380 octets
+/polices/overpass-mono-latin-wght-normal.woff2       200  font/woff2  22012 octets
+/PLAN.md                                             404  text/plain; charset=utf-8  79 octets
+/enregistrement.json                                 404  text/plain; charset=utf-8  79 octets
+clés oct_ : 0 ; adresses électroniques : 0
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

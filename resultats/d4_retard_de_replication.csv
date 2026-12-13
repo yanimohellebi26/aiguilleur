@@ -1,0 +1,4 @@
+ecriture,essais,lectures_en_retard,part_pct,mediane_ms,p95_ms
+SET,2000,2000,100.0,0.0355,0.0669
+SET puis WAIT 1 100,2000,6,0.3,0.1413,0.2452
+SET puis WAIT 2 100,2000,0,0.0,0.143,0.2456

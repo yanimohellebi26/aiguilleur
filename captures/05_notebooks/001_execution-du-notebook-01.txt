@@ -1,0 +1,4 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ .venv/bin/python outils/notebo
+oks.py 01
+notebooks/01_cassandra_modele_et_requetes.ipynb  50 cellules dont 25 de code, 0 erreur(s), 4.8 s
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

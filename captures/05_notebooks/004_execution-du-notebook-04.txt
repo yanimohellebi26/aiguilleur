@@ -1,0 +1,4 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ .venv/bin/python outils/notebo
+oks.py 04
+notebooks/04_experiences.ipynb  29 cellules dont 15 de code, 0 erreur(s), 319.8 s
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

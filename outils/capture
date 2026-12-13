@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Lanceur de l'outil de capture : utilise l'environnement Python de outils/.venv.
+ici="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ ! -x "$ici/.venv/bin/python" ]; then
+    echo "capture : environnement absent. Créez-le avec :" >&2
+    echo "  python3 -m venv \"$ici/.venv\" && \"$ici/.venv/bin/pip\" install pyte pillow" >&2
+    exit 1
+fi
+exec "$ici/.venv/bin/python" "$ici/capture.py" "$@"

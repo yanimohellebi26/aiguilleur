@@ -1,0 +1,40 @@
+127.0.0.1:6379> HMGET aiguilleur:modele:boree-code fournisseur_id statut prix_mixte fenetre_contexte
+ secours
+1) "boree"
+2) "actif"
+3) "1.3500"
+4) "128000"
+5) "fortuna-code,aquilon-moyen"
+127.0.0.1:6379> ZRANGE aiguilleur:idx:modeles:actifs:code:prix 0 2 WITHSCORES
+1) "eole-code"
+2) "0.3125"
+3) "eole-70"
+4) "0.4375"
+5) "ceres-flash"
+6) "0.525"
+127.0.0.1:6379> SINTER aiguilleur:idx:modeles:tache:code aiguilleur:idx:modeles:tache:raisonnement
+1) "aquilon-grand"
+2) "boree-penseur"
+3) "boree-ultra"
+4) "ceres-pro"
+5) "dedale-pro"
+6) "fortuna-code"
+7) "fortuna-max"
+127.0.0.1:6379> HGETALL aiguilleur:budget:donnees:2026-12
+1) "plafond"
+2) "35000000"
+3) "engage"
+4) "10059660"
+127.0.0.1:6379> ZRANGE aiguilleur:classement:modeles:appels:2026-12-11 0 2 REV WITHSCORES
+1) "aquilon-moyen"
+2) "198"
+3) "ceres-flash"
+4) "139"
+5) "ceres-nano"
+6) "122"
+127.0.0.1:6379> TTL aiguilleur:classement:modeles:appels:2026-12-11
+(integer) 3455958
+127.0.0.1:6379> LRANGE aiguilleur:recents:appels 0 0
+(empty array)
+127.0.0.1:6379> exit
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

@@ -1,0 +1,4 @@
+essai,ancien_primaire,nouveau_primaire,acquittees_avant,indisponible_s,annonce_s,tentatives_echouees,perdues
+1,redis-3,redis-2,551,3.47,3.5,83,0
+2,redis-2,redis-3,905,6.12,6.16,245,0
+3,redis-3,redis-2,482,3.89,3.93,214,0

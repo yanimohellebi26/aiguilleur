@@ -1,0 +1,23 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur vitrine enregistrer
+banc : keyspace aiguilleur_vitrine, base Redis 12, jeu de données « moyen » (graine 42)
+  chargé en 23 s
+  console : Servi par un fournisseur -> servi aquilon-petit
+  console : Même requête, servie par le cache -> cache aquilon-petit
+  console : Refusé : modèle non autorisé -> refuse modele_non_autorise
+  console : Repli pendant une panne du fournisseur -> servi fortuna-code
+  console : Arrêt simulé après la réponse du fournisseur -> refuse
+  laboratoire : arrêt apres_reservation, 1 action(s) de reprise
+  laboratoire : arrêt apres_intention, 1 action(s) de reprise
+  laboratoire : arrêt apres_fournisseur, 1 action(s) de reprise
+  laboratoire : arrêt pendant_journal, 1 action(s) de reprise
+  laboratoire : arrêt apres_journal, 1 action(s) de reprise
+  laboratoire : 2 appels servis sur 8, plafond respecté : True
+  traces : session Ticket 9916 (facturation), 13 spans, 0 échec(s)
+  traces : session Ticket 7068 (facturation), 13 spans, 0 échec(s)
+  traces : session Ticket 7848 (facturation), 12 spans, 0 échec(s)
+  trafic : 420 appels en 26.01 s, 27 relevés, verdicts {'servi': 376, 'cache': 8, 'erreur': 12, 'refuse': 24}
+  historique : 16 applications le 2026-12-11, 5 équipes en 2026-12, incident aquilon-moyen le 2026-12-13
+  catalogue : 24 modèles, classements sur 2026-12-07 .. 2026-12-13
+banc supprimé (keyspace aiguilleur_vitrine, clés aiguilleur:* de la base 12)
+écrit : site/enregistrement.json (200 Kio) en 55 s ; aucune clé d'API, aucune adresse, aucun secret
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

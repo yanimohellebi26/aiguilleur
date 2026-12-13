@@ -1,0 +1,8 @@
+[
+  {"aller": "?accueil#accueil"},
+  {"attendre": 2500},
+  {"capture": "Site à la largeur d'un téléphone : vue d'ensemble"},
+  {"aller": "?console#console"},
+  {"attendre": 2500},
+  {"capture": "Site à la largeur d'un téléphone : console"}
+]

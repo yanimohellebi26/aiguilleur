@@ -1,0 +1,23 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur outils --outil lire_compte
+
+== Outils appelés le 2026-12-13 (Redis, classements du jour) ==
+  outil                   appels  durée moyenne (ms)  échecs  taux d'échec
+  ──────────────────────  ──────  ──────────────────  ──────  ────────────
+  lire_compte                 21              110,00      10          48 %
+  recherche_documentaire      12               60,60       0           0 %
+  controle_qualite            12               17,90       0           0 %
+
+-- Derniers appels de lire_compte (Cassandra, spans_par_outil_jour)
+Cassandra › SELECT span_id, session_id, app_id, statut, duree_ms, erreur FROM spans_par_outil_jour
+            WHERE outil = ? AND jour = ? LIMIT ?
+  span                                  session                               statut   ms  erreur
+  ────────────────────────────────────  ────────────────────────────────────  ──────  ───  ──────────────────────
+  270af630-f703-11f1-bc47-91efc16ef26e  26b96950-f703-11f1-85a7-28d043033281  ok       45  —
+  26eb803e-f703-11f1-b582-3f902ff254f6  26b96950-f703-11f1-85a7-28d043033281  erreur  200  délai dépassé (200 ms)
+  26874ae2-f703-11f1-af72-d18f29b5755c  2622ab1e-f703-11f1-85a7-28d043033281  erreur  200  délai dépassé (200 ms)
+  2667f5ac-f703-11f1-a38c-2b5dccfac196  2622ab1e-f703-11f1-85a7-28d043033281  erreur  200  délai dépassé (200 ms)
+  2648df5a-f703-11f1-aba4-585a746a9dea  2622ab1e-f703-11f1-85a7-28d043033281  erreur  200  délai dépassé (200 ms)
+  260f191e-f703-11f1-a045-b2e4055c57b8  25e7e164-f703-11f1-85a7-28d043033281  ok       39  —
+  25c46770-f703-11f1-8457-2e5411678c78  25ae38e2-f703-11f1-85a7-28d043033281  ok       23  —
+  258c3620-f703-11f1-911e-e4537871099c  25471f40-f703-11f1-85a7-28d043033281  ok       25  —
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

@@ -1,0 +1,4 @@
+besoin,lignes_rendues,avec_le_jour_acces,avec_le_jour_mediane_ms,avec_le_jour_p95_ms,sans_le_jour_acces,sans_le_jour_mediane_ms,sans_le_jour_p95_ms,mesures
+20 derniers appels de assistant-support,20,1 partition,0.367,0.451,1 partition,0.318,0.364,30
+journée de la veille de assistant-support (674 appels),674,1 partition entière,3.642,5.349,1 intervalle,3.186,6.423,30
+20 derniers appels de prototype-vocal,20,2 partitions,0.712,0.904,1 partition,0.36,0.524,30

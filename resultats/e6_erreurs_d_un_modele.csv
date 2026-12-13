@@ -1,0 +1,16 @@
+journal,lignes_du_journal,facon,requetes,lignes_lues_par_cassandra,lignes_rendues,reponse_identique,n,mediane_ms,p95_ms,moyenne_ms,min_ms,max_ms,modele,jour
+petit,1156,table dédiée,1,1,1,oui,30,0.313,0.402,0.333,0.248,0.61,boree-rapide,2026-12-12
+petit,1156,index secondaire,1,4,1,oui,30,0.383,0.512,0.392,0.298,0.635,boree-rapide,2026-12-12
+petit,1156,"filtrage (jour, modèle)",1,178,1,oui,30,0.511,0.702,0.524,0.408,0.708,boree-rapide,2026-12-12
+petit,1156,filtrage (modèle),1,1156,1,oui,30,1.206,1.767,1.272,1.0,1.833,boree-rapide,2026-12-12
+petit,1156,partitions du jour,16,134,1,oui,30,5.871,7.49,6.006,4.771,9.378,boree-rapide,2026-12-12
+moyen,36131,table dédiée,1,7,7,oui,30,0.295,0.359,0.3,0.236,0.482,ceres-pro,2026-12-03
+moyen,36131,index secondaire,1,76,7,oui,30,0.971,1.546,1.046,0.725,2.748,ceres-pro,2026-12-03
+moyen,36131,"filtrage (jour, modèle)",1,1851,7,oui,30,1.361,2.093,1.531,1.188,2.287,ceres-pro,2026-12-03
+moyen,36131,filtrage (modèle),1,36131,7,oui,30,19.595,24.813,20.425,18.318,24.818,ceres-pro,2026-12-03
+moyen,36131,partitions du jour,16,1390,7,oui,30,10.487,12.168,10.788,9.657,12.274,ceres-pro,2026-12-03
+grand,179869,table dédiée,1,23,23,oui,30,0.416,0.694,0.44,0.31,0.695,ceres-pro,2026-12-03
+grand,179869,index secondaire,1,342,23,oui,30,7.587,10.262,7.901,6.257,12.604,ceres-pro,2026-12-03
+grand,179869,"filtrage (jour, modèle)",1,4334,23,oui,30,8.396,11.82,8.73,7.273,15.166,ceres-pro,2026-12-03
+grand,179869,filtrage (modèle),1,179869,23,oui,30,148.922,167.991,153.122,145.128,243.854,ceres-pro,2026-12-03
+grand,179869,partitions du jour,16,3390,23,oui,30,22.507,27.763,24.838,19.526,87.7,ceres-pro,2026-12-03

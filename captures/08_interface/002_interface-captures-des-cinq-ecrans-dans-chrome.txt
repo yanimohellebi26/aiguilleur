@@ -1,0 +1,13 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ node outils/capture_web.mjs --
+url http://127.0.0.1:8599 --scenario scripts/sessions/interface.json --groupe 08_interface
+capture : captures/08_interface/003_console-appel-servi-par-un-fournisseur.png
+capture : captures/08_interface/004_console-la-meme-requete-servie-par-le-cache.png
+capture : captures/08_interface/005_trafic-en-direct-panne-d-aquilon-pendant-le-trafic.png
+capture : captures/08_interface/006_historique-appels-d-une-application.png
+capture : captures/08_interface/007_historique-erreurs-d-un-modele.png
+capture : captures/08_interface/008_historique-couts-d-une-equipe-sur-le-mois.png
+capture : captures/08_interface/009_catalogue-recherche-multicritere.png
+capture : captures/08_interface/010_catalogue-classements-sur-sept-jours.png
+capture : captures/08_interface/011_laboratoire-arret-apres-l-intention-puis-reconcili.png
+capture : captures/08_interface/012_laboratoire-appels-simultanes-sur-un-budget.png
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

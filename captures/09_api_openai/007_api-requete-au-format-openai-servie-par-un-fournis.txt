@@ -1,0 +1,47 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ export AIGUILLEUR_CLE_LOCAL=cle-locale-de-demonstr
+ation
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur serveur --connecteurs config/connecte
+urs.demo.toml --sans-acces &
+[1] 309370
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ sleep 4
+INFO:     Started server process [309370]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8400 (Press CTRL+C to quit)
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ CLE=$(./aiguilleur cle --app assistant-support)
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ curl -s localhost:8400/v1/models -H "Authorization
+: Bearer $CLE" | jq -c '.data[] | select(.aiguilleur) | {id, owned_by, nature: .aiguilleur.nature}'
+{"id":"aquilon-moyen","owned_by":"aquilon","nature":"simulé"}
+{"id":"aquilon-petit","owned_by":"aquilon","nature":"simulé"}
+{"id":"ceres-flash","owned_by":"ceres","nature":"simulé"}
+{"id":"local-chat","owned_by":"local-openai","nature":"réel"}
+{"id":"local-messages","owned_by":"local-anthropic","nature":"réel"}
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ curl -s localhost:8400/v1/chat/completions -H "Aut
+horization: Bearer $CLE" -H "Content-Type: application/json" -d '{"model": "local-messages", "messages": [{"role": "syst
+em", "content": "Réponds en une phrase."}, {"role": "user", "content": "Où trouver mes factures ?"}]}' | jq '{model, tex
+te: .choices[0].message.content, usage, aiguilleur: (.aiguilleur | {verdict, fournisseur, passerelle_ms, latence_fournis
+seur_ms})}'
+{
+  "model": "local-messages",
+  "texte": "Réponse du fournisseur local (local-messages) à : Où trouver mes factures ?",
+  "usage": {
+    "prompt_tokens": 12,
+    "completion_tokens": 19,
+    "total_tokens": 31
+  },
+  "aiguilleur": {
+    "verdict": "servi",
+    "fournisseur": "local-anthropic",
+    "passerelle_ms": 15.42,
+    "latence_fournisseur_ms": 124
+  }
+}
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ kill %1; sleep 1
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [309370]
+[1]+  Complété              ./aiguilleur serveur --connecteurs config/connecteurs.demo.toml --sans-acces
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$
+exit
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

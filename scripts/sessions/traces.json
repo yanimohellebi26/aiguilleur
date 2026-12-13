@@ -1,0 +1,6 @@
+[
+  {"aller": "traces"},
+  {"cliquer": "Exécuter l'agent de démonstration"},
+  {"attendre": 1500},
+  {"capture": "Traces d'agents : arbre et chronologie d'une exécution"}
+]

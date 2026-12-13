@@ -1,0 +1,21 @@
+# Pilotes des deux bases (les mêmes qu'au TP SmartShop)
+cassandra-driver>=3.29,<4
+redis>=5,<8
+
+# Notebooks exécutables
+nbformat
+nbclient
+nbconvert
+ipykernel
+
+# Tableaux, figures, interface de démonstration, tests
+pandas
+matplotlib
+streamlit>=1.68          # version testée ; st.table(hide_index=…), height="content"
+altair>=5
+pytest
+
+# Partie 2 : API compatible OpenAI (serveur ASGI) et connecteurs HTTP vers les fournisseurs
+starlette>=0.40          # version testée : 1.10
+uvicorn>=0.30            # version testée : 0.56
+requests>=2.31

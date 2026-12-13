@@ -1,0 +1,8 @@
+en_service,operation,niveau,coordinateur,resultat
+A B C,clé délivrée (statut « active »),QUORUM,—,acceptée
+A B,révocation de la clé,ONE,A,acceptée
+A B,lecture de la clé,ONE,B,statut « revoquee »
+C,lecture de la clé,ONE,C,statut « active »
+C,lecture de la clé,QUORUM,C,"refusée (2 exigées, 1 en vie)"
+A B C,lecture de la clé,QUORUM,C,statut « revoquee »
+A B C,lecture de la clé,ONE,C,statut « revoquee »

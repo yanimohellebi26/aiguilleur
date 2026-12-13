@@ -1,0 +1,13 @@
+CLUSTER KEYSLOT aiguilleur:budget:recherche:2026-12
+CLUSTER KEYSLOT aiguilleur:appels:en_cours
+MULTI
+HINCRBY aiguilleur:budget:recherche:2026-12 engage 16980
+ZADD aiguilleur:appels:en_cours 1 a1b2|recherche|2026-12|16980
+EXEC
+CLUSTER KEYSLOT aiguilleur:{recherche}:budget:2026-12
+CLUSTER KEYSLOT aiguilleur:{recherche}:appels:en_cours
+MULTI
+HINCRBY aiguilleur:{recherche}:budget:2026-12 engage 16980
+ZADD aiguilleur:{recherche}:appels:en_cours 1 a1b2|recherche|2026-12|16980
+EXEC
+exit

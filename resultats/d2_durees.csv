@@ -1,0 +1,7 @@
+niveau,repliques_attendues,operation,mesures,mediane_ms,p95_ms
+ONE,1,écriture,200,0.466,0.58
+ONE,1,lecture,200,1.755,2.521
+QUORUM,2,écriture,200,0.75,0.991
+QUORUM,2,lecture,200,1.714,2.245
+ALL,3,écriture,200,0.643,0.875
+ALL,3,lecture,200,1.56,2.041

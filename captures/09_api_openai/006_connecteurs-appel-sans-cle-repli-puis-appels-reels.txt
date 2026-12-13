@@ -1,0 +1,104 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ export AIGUILLEUR_CONNECTEURS=config/connecteurs.d
+emo.toml
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur appel --modele local-chat --temperatu
+re 0.7
+
+== Appel de l'application assistant-support ==
+   1  Redis       HGETALL aiguilleur:cle:01307bc2…                                          1,15 ms
+                  → profil trouvé dans le cache
+   2  Redis       INCR aiguilleur:quota:01307bc2…:29952878 ; EXPIRE 120                     0,43 ms
+                  → 4 appel(s) dans la fenêtre, quota 120
+   3  Redis       SISMEMBER aiguilleur:app:assistant-support:modeles local-chat             0,11 ms
+                  → modèle autorisé
+   4  Redis       HGETALL aiguilleur:modele:local-chat                                      0,14 ms
+                  → fiche lue (cache), tarif 0,20 / 0,80 € par million de tokens
+   5  Redis       HGETALL des fiches de repli ; SISMEMBER (autorisés)                       0,41 ms
+                  → chaîne d'essai : local-chat → local-messages → aquilon-moyen
+   6  Redis       WATCH aiguilleur:budget:support:2026-12 ; HMGET plafond engage ; MULTI    0,38 ms
+                  ; HINCRBY engage 415 ; ZADD …:appels:en_cours ; EXEC
+                  → 0,000415 € réservés en 1 tentative(s) ; engagé 2,138840 € sur 8,000000 €
+   7  Cassandra   INSERT INTO appels_par_id (…, statut) VALUES (…, 'en_cours') USING TTL    1,29 ms
+                  86400
+                  → intention e8a18fbc-f702-11f1-9cfb-28d043033281 écrite
+   8  Redis       TTL aiguilleur:fournisseur:local-openai:suspendu                          0,28 ms
+                  → fournisseur disponible
+   9  Fournisseur appel de local-chat chez local-openai (réel)                              0,11 ms
+                  → échec : clé absente : variable AIGUILLEUR_CLE_LOCAL non définie
+  10  Redis       INCR aiguilleur:fournisseur:local-openai:echecs ; EXPIRE 60 ; au seuil    0,16 ms
+                  : SET …:suspendu NX EX 30
+                  → 1 échec(s)
+  11  Redis       TTL aiguilleur:fournisseur:local-anthropic:suspendu                       0,09 ms
+                  → fournisseur disponible
+  12  Fournisseur appel de local-messages chez local-anthropic (réel)                       0,08 ms
+                  → échec : clé absente : variable AIGUILLEUR_CLE_LOCAL non définie
+  13  Redis       INCR aiguilleur:fournisseur:local-anthropic:echecs ; EXPIRE 60 ; au       0,12 ms
+                  seuil : SET …:suspendu NX EX 30
+                  → 1 échec(s)
+  14  Redis       TTL aiguilleur:fournisseur:aquilon:suspendu                               0,08 ms
+                  → fournisseur disponible
+  15  Fournisseur appel de aquilon-moyen chez aquilon (simulé)                              0,61 ms
+                  → 13 + 51 tokens, 930 ms (durée simulée)
+  16  Redis       DEL aiguilleur:fournisseur:aquilon:echecs                                 0,12 ms
+                  → compteur d'échecs remis à zéro
+  17  Cassandra   INSERT INTO appels_par_application_jour, appels_par_modele_jour,          2,53 ms
+                  appels_par_id ; UPDATE appels_par_id USING TTL 604800 SET prompt,
+                  reponse
+                  → 4 écriture(s), statut « ok », coût 0,000087 €
+  18  Redis       MULTI ; HINCRBY budget engage (coût réel − réservé) ; ZREM                0,49 ms
+                  …:appels:en_cours ; ZINCRBY ×4 classements ; HINCRBY stats ; LPUSH +
+                  LTRIM flux ; EXEC
+                  → budget soldé : 0,000415 € réservés, 0,000087 € réels
+   SERVI   modèle aquilon-moyen · 13 + 51 tokens · coût 0,000087 € · modèle : 930 ms (simulé)
+  passerelle et bases : 8,9 ms · quota restant : 116 · budget restant : 5,861488 €
+  essais : local-chat:echec → local-messages:echec → aquilon-moyen
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ export AIGUILLEUR_CLE_LOCAL=cle-locale-de-demonstr
+ation
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur appel --modele local-chat --temperatu
+re 0.7 --texte
+
+== Appel de l'application assistant-support ==
+   1  Redis       HGETALL aiguilleur:cle:01307bc2…                                          1,26 ms
+                  → profil trouvé dans le cache
+   2  Redis       INCR aiguilleur:quota:01307bc2…:29952878 ; EXPIRE 120                     0,36 ms
+                  → 5 appel(s) dans la fenêtre, quota 120
+   3  Redis       SISMEMBER aiguilleur:app:assistant-support:modeles local-chat             0,13 ms
+                  → modèle autorisé
+   4  Redis       HGETALL aiguilleur:modele:local-chat                                      0,17 ms
+                  → fiche lue (cache), tarif 0,20 / 0,80 € par million de tokens
+   5  Redis       HGETALL des fiches de repli ; SISMEMBER (autorisés)                       0,50 ms
+                  → chaîne d'essai : local-chat → local-messages → aquilon-moyen
+   6  Redis       WATCH aiguilleur:budget:support:2026-12 ; HMGET plafond engage ; MULTI    0,36 ms
+                  ; HINCRBY engage 415 ; ZADD …:appels:en_cours ; EXEC
+                  → 0,000415 € réservés en 1 tentative(s) ; engagé 2,138927 € sur 8,000000 €
+   7  Cassandra   INSERT INTO appels_par_id (…, statut) VALUES (…, 'en_cours') USING TTL    1,39 ms
+                  86400
+                  → intention e9088da2-f702-11f1-808e-28d043033281 écrite
+   8  Redis       TTL aiguilleur:fournisseur:local-openai:suspendu                          0,29 ms
+                  → fournisseur disponible
+   9  Fournisseur appel de local-chat chez local-openai (réel)                            123,33 ms
+                  → 14 + 24 tokens, 122 ms (durée mesurée)
+  10  Redis       DEL aiguilleur:fournisseur:local-openai:echecs                            0,47 ms
+                  → compteur d'échecs remis à zéro
+  11  Cassandra   INSERT INTO appels_par_application_jour, appels_par_modele_jour,          7,62 ms
+                  appels_par_id ; UPDATE appels_par_id USING TTL 604800 SET prompt,
+                  reponse
+                  → 4 écriture(s), statut « ok », coût 0,000022 €
+  12  Redis       MULTI ; HINCRBY budget engage (coût réel − réservé) ; ZREM                5,89 ms
+                  …:appels:en_cours ; ZINCRBY ×4 classements ; HINCRBY stats ; LPUSH +
+                  LTRIM flux ; EXEC
+                  → budget soldé : 0,000415 € réservés, 0,000022 € réels
+   SERVI   modèle local-chat · 14 + 24 tokens · coût 0,000022 € · modèle : 122 ms (mesuré)
+  passerelle et bases : 19,0 ms · quota restant : 115 · budget restant : 5,861466 €
+  Réponse du fournisseur local (local-chat) à : Comment faire pour réinitialiser son mot de passe
+  ?
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur appel --modele local-messages --tempe
+rature 0.7 --sans-trace --texte
+
+== Appel de l'application assistant-support ==
+   SERVI   modèle local-messages · 14 + 25 tokens · coût 0,000029 € · modèle : 123 ms (mesuré)
+  passerelle et bases : 14,8 ms · quota restant : 114 · budget restant : 5,861437 €
+  Réponse du fournisseur local (local-messages) à : Comment faire pour réinitialiser son mot de
+  passe ?
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$
+exit
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

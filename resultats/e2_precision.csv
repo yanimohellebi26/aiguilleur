@@ -1,0 +1,6 @@
+base,commande,duree_de_vie_demandee_s,essais,disparition_min_ms,disparition_mediane_ms,disparition_max_ms
+Redis,SET … EX,1,30,1000.9,1002.4,1003.8
+Redis,SET … EX,2,30,2001.0,2002.4,2005.2
+Redis,SET … EX,3,30,3000.8,3002.4,3005.8
+Cassandra,INSERT … USING TTL,2,30,1005.4,1494.1,1856.0
+Cassandra,INSERT … USING TTL,3,30,2046.3,2408.9,2996.9

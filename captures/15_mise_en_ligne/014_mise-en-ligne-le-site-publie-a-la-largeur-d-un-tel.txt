@@ -1,0 +1,6 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ node outils/capture_web.mjs --
+url https://aiguilleur-indol.vercel.app --scenario scripts/sessions/site_telephone.json --groupe 15_
+mise_en_ligne --largeur 390 --hauteur 844 --echelle 2
+capture : captures/15_mise_en_ligne/015_site-a-la-largeur-d-un-telephone-vue-d-ensemble.png
+capture : captures/15_mise_en_ligne/016_site-a-la-largeur-d-un-telephone-console.png
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

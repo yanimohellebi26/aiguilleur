@@ -1,0 +1,5 @@
+statut_cherche,facon,lignes_lues_par_cassandra,lignes_rendues,n,mediane_ms,p95_ms,moyenne_ms,min_ms,max_ms
+erreur,table dédiée,7,7,30,0.357,0.546,0.396,0.289,0.546
+erreur,index secondaire,76,7,30,0.893,1.324,0.97,0.784,1.456
+ok,table dédiée,33,33,30,0.441,0.591,0.468,0.355,0.624
+ok,index secondaire,32185,33,30,222.385,254.012,221.07,194.465,266.566

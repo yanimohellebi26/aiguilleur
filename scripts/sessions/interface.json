@@ -1,0 +1,37 @@
+[
+  {"aller": ""},
+  {"saisir": {"champ": "Requête", "texte": "Comment modifier l'adresse de facturation de mon compte ? ({heure})"}},
+  {"cliquer": "Envoyer"},
+  {"capture": "Console : appel servi par un fournisseur"},
+  {"cliquer": "Envoyer"},
+  {"capture": "Console : la même requête servie par le cache"},
+
+  {"aller": "trafic"},
+  {"cliquer": "Simuler une panne de fournisseur"},
+  {"cliquer": "Mettre en panne"},
+  {"touche": "Escape"},
+  {"cliquer": "Lancer le trafic"},
+  {"attendre": 6000, "calme": false},
+  {"capture": "Trafic en direct : panne d'aquilon pendant le trafic"},
+
+  {"aller": "historique"},
+  {"capture": "Historique : appels d'une application"},
+  {"cliquer": "Par modèle"},
+  {"capture": "Historique : erreurs d'un modèle"},
+  {"cliquer": "Par équipe"},
+  {"capture": "Historique : coûts d'une équipe sur le mois"},
+
+  {"aller": "catalogue"},
+  {"capture": "Catalogue : recherche multicritère"},
+  {"cliquer": "Classements"},
+  {"capture": "Catalogue : classements sur sept jours"},
+
+  {"aller": "laboratoire"},
+  {"cliquer": "apres_intention"},
+  {"cliquer": "Envoyer un appel et arrêter la passerelle"},
+  {"cliquer": "Lancer la réconciliation"},
+  {"capture": "Laboratoire : arrêt après l'intention puis réconciliation"},
+  {"cliquer": "Appels simultanés sur un budget"},
+  {"cliquer": "Lancer les appels"},
+  {"capture": "Laboratoire : appels simultanés sur un budget"}
+]

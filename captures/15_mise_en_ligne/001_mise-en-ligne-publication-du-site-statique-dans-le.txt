@@ -1,0 +1,29 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ scripts/publier_site.sh
+Vercel CLI 69.1.0
+Retrieving project…
+Deploying yani-mohellebis-projects/aiguilleur
+Uploading [--------------------] (0.0B/265.7KB)
+Uploading [=====---------------] (77.2KB/265.7KB)
+Uploading [==========----------] (141.2KB/265.7KB)
+Uploading [===============-----] (205.2KB/265.7KB)
+Uploading [====================] (265.7KB/265.7KB)
+  Inspect         https://vercel.com/yani-mohellebis-projects/aiguilleur/2kCJbhakmNTnrW7g93BxAwECBBfn
+  Production      https://aiguilleur-8zs4l8hg6-yani-mohellebis-projects.vercel.app
+https://aiguilleur-8zs4l8hg6-yani-mohellebis-projects.vercel.appBuilding…
+Building…
+Running build in Washington, D.C., USA (East) – iad1
+Build machine configuration: 2 cores, 8 GB
+Retrieving list of deployment files...
+Previous build caches not available.
+  Production      https://aiguilleur-8zs4l8hg6-yani-mohellebis-projects.vercel.app
+Completing…
+▲ Aliased         https://aiguilleur-indol.vercel.app
+✓ Ready in 5s
+Next steps:
+- Check the production response:
+  vercel curl https://aiguilleur-indol.vercel.app
+- View build logs:
+  vercel inspect aiguilleur-8zs4l8hg6-yani-mohellebis-projects.vercel.app --logs
+- Create a new deployment from the same source:
+  vercel redeploy aiguilleur-8zs4l8hg6-yani-mohellebis-projects.vercel.app
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

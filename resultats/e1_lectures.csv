@@ -1,0 +1,6 @@
+donnee,chemin,operations,n,mediane_ms,p95_ms,moyenne_ms,min_ms,max_ms
+profil d'une clé,Redis (profil en cache),HGETALL,200,0.052,0.087,0.058,0.051,0.176
+profil d'une clé,"Cassandra (clé, puis application)",2 SELECT par clé primaire,200,0.624,0.881,0.655,0.476,2.299
+profil d'une clé,"Échec du cache : Redis, Cassandra, mise en cache","HGETALL, 2 SELECT, MULTI…EXEC",200,1.076,1.532,1.122,0.74,2.828
+fiche d'un modèle,Redis (fiche),HGETALL,200,0.092,0.109,0.095,0.064,0.881
+fiche d'un modèle,Cassandra (table modeles),1 SELECT par clé primaire,200,0.327,0.539,0.408,0.271,11.029

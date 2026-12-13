@@ -1,0 +1,32 @@
+# Environnements Python
+.venv/
+outils/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Configuration locale et secrets : jamais dans le dépôt ni dans l'archive
+.env
+secure-connect-*.zip
+*.token
+.streamlit/secrets.toml
+.vercel/
+
+# Site de relecture : construit, pas versionné (./aiguilleur vitrine construire)
+site/dist/
+
+# Fichiers de travail
+*.log
+.DS_Store
+
+# Hors dépôt : notes de travail, supports et sujet du cours, données régénérables
+# (./aiguilleur donnees generer), essais de mise au point, archives
+PLAN.md
+cours/
+Projet_NoSQL_M2_IASD_Sujet.pdf
+data/
+captures/00_mise_au_point/
+*.zip
+rapport/*.aux
+rapport/*.out

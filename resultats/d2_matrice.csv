@@ -1,0 +1,7 @@
+en_service,operation,ONE,QUORUM,ALL
+"3 (A, B, C)",écriture,acceptée,acceptée,acceptée
+"3 (A, B, C)",lecture,acceptée,acceptée,acceptée
+"2 (A, B)",écriture,acceptée,acceptée,"refusée (3 exigées, 2 en vie)"
+"2 (A, B)",lecture,acceptée,acceptée,"refusée (3 exigées, 2 en vie)"
+1 (A),écriture,acceptée,"refusée (2 exigées, 1 en vie)","refusée (3 exigées, 1 en vie)"
+1 (A),lecture,acceptée,"refusée (2 exigées, 1 en vie)","refusée (3 exigées, 1 en vie)"

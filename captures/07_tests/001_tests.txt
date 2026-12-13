@@ -1,0 +1,4 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ .venv/bin/python -m pytest -q
+......................................                                                       [100%]
+38 passed in 16.47s
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

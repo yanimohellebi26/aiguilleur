@@ -1,0 +1,157 @@
+seconde,variante,cles_presentes
+0.05,sans durée de vie,2
+0.05,durée de vie de 4 s,2
+0.05,durée de vie de 2 s,2
+0.3,sans durée de vie,8
+0.3,durée de vie de 4 s,8
+0.3,durée de vie de 2 s,8
+0.55,sans durée de vie,14
+0.55,durée de vie de 4 s,14
+0.55,durée de vie de 2 s,14
+0.8,sans durée de vie,21
+0.8,durée de vie de 4 s,21
+0.8,durée de vie de 2 s,21
+1.06,sans durée de vie,27
+1.06,durée de vie de 4 s,27
+1.06,durée de vie de 2 s,27
+1.31,sans durée de vie,33
+1.31,durée de vie de 4 s,33
+1.31,durée de vie de 2 s,33
+1.56,sans durée de vie,39
+1.56,durée de vie de 4 s,39
+1.56,durée de vie de 2 s,39
+1.81,sans durée de vie,46
+1.81,durée de vie de 4 s,46
+1.81,durée de vie de 2 s,46
+2.06,sans durée de vie,52
+2.06,durée de vie de 4 s,52
+2.06,durée de vie de 2 s,50
+2.31,sans durée de vie,58
+2.31,durée de vie de 4 s,58
+2.31,durée de vie de 2 s,50
+2.57,sans durée de vie,65
+2.57,durée de vie de 4 s,65
+2.57,durée de vie de 2 s,50
+2.82,sans durée de vie,71
+2.82,durée de vie de 4 s,71
+2.82,durée de vie de 2 s,50
+3.07,sans durée de vie,77
+3.07,durée de vie de 4 s,77
+3.07,durée de vie de 2 s,50
+3.32,sans durée de vie,84
+3.32,durée de vie de 4 s,84
+3.32,durée de vie de 2 s,50
+3.57,sans durée de vie,90
+3.57,durée de vie de 4 s,90
+3.57,durée de vie de 2 s,50
+3.82,sans durée de vie,96
+3.82,durée de vie de 4 s,96
+3.82,durée de vie de 2 s,50
+4.08,sans durée de vie,102
+4.08,durée de vie de 4 s,100
+4.08,durée de vie de 2 s,50
+4.33,sans durée de vie,109
+4.33,durée de vie de 4 s,100
+4.33,durée de vie de 2 s,50
+4.58,sans durée de vie,115
+4.58,durée de vie de 4 s,100
+4.58,durée de vie de 2 s,50
+4.83,sans durée de vie,121
+4.83,durée de vie de 4 s,100
+4.83,durée de vie de 2 s,50
+5.09,sans durée de vie,128
+5.09,durée de vie de 4 s,100
+5.09,durée de vie de 2 s,50
+5.34,sans durée de vie,134
+5.34,durée de vie de 4 s,100
+5.34,durée de vie de 2 s,50
+5.59,sans durée de vie,140
+5.59,durée de vie de 4 s,100
+5.59,durée de vie de 2 s,50
+5.84,sans durée de vie,147
+5.84,durée de vie de 4 s,100
+5.84,durée de vie de 2 s,50
+6.1,sans durée de vie,153
+6.1,durée de vie de 4 s,100
+6.1,durée de vie de 2 s,50
+6.35,sans durée de vie,159
+6.35,durée de vie de 4 s,100
+6.35,durée de vie de 2 s,50
+6.6,sans durée de vie,166
+6.6,durée de vie de 4 s,100
+6.6,durée de vie de 2 s,50
+6.85,sans durée de vie,172
+6.85,durée de vie de 4 s,100
+6.85,durée de vie de 2 s,50
+7.11,sans durée de vie,178
+7.11,durée de vie de 4 s,100
+7.11,durée de vie de 2 s,50
+7.36,sans durée de vie,184
+7.36,durée de vie de 4 s,100
+7.36,durée de vie de 2 s,50
+7.61,sans durée de vie,191
+7.61,durée de vie de 4 s,100
+7.61,durée de vie de 2 s,50
+7.86,sans durée de vie,197
+7.86,durée de vie de 4 s,100
+7.86,durée de vie de 2 s,50
+8.12,sans durée de vie,200
+8.12,durée de vie de 4 s,97
+8.12,durée de vie de 2 s,47
+8.37,sans durée de vie,200
+8.37,durée de vie de 4 s,90
+8.37,durée de vie de 2 s,40
+8.62,sans durée de vie,200
+8.62,durée de vie de 4 s,84
+8.62,durée de vie de 2 s,34
+8.88,sans durée de vie,200
+8.88,durée de vie de 4 s,78
+8.88,durée de vie de 2 s,28
+9.13,sans durée de vie,200
+9.13,durée de vie de 4 s,71
+9.13,durée de vie de 2 s,21
+9.38,sans durée de vie,200
+9.38,durée de vie de 4 s,65
+9.38,durée de vie de 2 s,15
+9.64,sans durée de vie,200
+9.64,durée de vie de 4 s,59
+9.64,durée de vie de 2 s,9
+9.89,sans durée de vie,200
+9.89,durée de vie de 4 s,52
+9.89,durée de vie de 2 s,2
+10.14,sans durée de vie,200
+10.14,durée de vie de 4 s,46
+10.14,durée de vie de 2 s,0
+10.4,sans durée de vie,200
+10.4,durée de vie de 4 s,40
+10.4,durée de vie de 2 s,0
+10.65,sans durée de vie,200
+10.65,durée de vie de 4 s,33
+10.65,durée de vie de 2 s,0
+10.9,sans durée de vie,200
+10.9,durée de vie de 4 s,27
+10.9,durée de vie de 2 s,0
+11.16,sans durée de vie,200
+11.16,durée de vie de 4 s,21
+11.16,durée de vie de 2 s,0
+11.41,sans durée de vie,200
+11.41,durée de vie de 4 s,14
+11.41,durée de vie de 2 s,0
+11.66,sans durée de vie,200
+11.66,durée de vie de 4 s,8
+11.66,durée de vie de 2 s,0
+11.91,sans durée de vie,200
+11.91,durée de vie de 4 s,2
+11.91,durée de vie de 2 s,0
+12.17,sans durée de vie,200
+12.17,durée de vie de 4 s,0
+12.17,durée de vie de 2 s,0
+12.42,sans durée de vie,200
+12.42,durée de vie de 4 s,0
+12.42,durée de vie de 2 s,0
+12.67,sans durée de vie,200
+12.67,durée de vie de 4 s,0
+12.67,durée de vie de 2 s,0
+12.93,sans durée de vie,200
+12.93,durée de vie de 4 s,0
+12.93,durée de vie de 2 s,0

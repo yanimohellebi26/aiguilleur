@@ -1,0 +1,62 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur scenario S4
+
+== S4. Huit appels simultanés sur le reliquat d'un budget ==
+
+-- 1. Situation de départ : le reliquat couvre deux appels, pas trois
+  donnée                                              montant
+  ───────────────────────────────────────────────  ──────────
+  plafond du mois (Cassandra, table equipes)       0,043125 €
+  déjà engagé (Redis, HASH du budget)              0,000000 €
+  reliquat                                         0,043125 €
+  coût maximal d'un appel (réservé avant l'appel)  0,017250 €
+
+-- 2. 8 appels lancés au même instant
+  appel  verdict  motif          tentatives WATCH/EXEC   coût réel
+  ─────  ───────  ─────────────  ─────────────────────  ──────────
+      1  refuse   budget_epuise                      1           —
+      2  refuse   budget_epuise                      1           —
+      3  refuse   budget_epuise                      1           —
+      4  refuse   budget_epuise                      1           —
+      5  refuse   budget_epuise                      1           —
+      6  servi    —                                  2  0,009451 €
+      7  refuse   budget_epuise                      1           —
+      8  servi    —                                  1  0,009132 €
+
+-- 3. Après coup : la règle est-elle respectée ?
+  base       donnée                                    valeur  contrôle
+  ─────────  ────────────────────────────────────  ──────────  ─────────
+  Redis      engagé au plus fort (2 réservations)  0,034500 €  ≤ plafond
+  Redis      engagé après le solde des appels      0,018583 €  ≤ plafond
+  Cassandra  dépense consignée dans le journal     0,018583 €  = Redis
+  Redis      réservations en attente                        0  aucune
+
+-- 4. Trace de la réservation d'un appel servi, puis d'un appel refusé
+   1  Redis       WATCH aiguilleur:budget:labo:2026-12 ; HMGET plafond engage ; MULTI ;     3,75 ms
+                  HINCRBY engage 17250 ; ZADD …:appels:en_cours ; EXEC
+                  → 0,017250 € réservés en 2 tentative(s) ; engagé 0,034500 € sur 0,043125 €
+   2  Redis       MULTI ; HINCRBY budget engage (coût réel − réservé) ; ZREM                0,81 ms
+                  …:appels:en_cours ; ZINCRBY ×4 classements ; HINCRBY stats ; LPUSH +
+                  LTRIM flux ; EXEC
+                  → budget soldé : 0,017250 € réservés, 0,009451 € réels
+   1  Redis       WATCH aiguilleur:budget:labo:2026-12 ; HMGET plafond engage ; MULTI ;     1,42 ms
+                  HINCRBY engage 17250 ; ZADD …:appels:en_cours ; EXEC
+                  → refus : 0,034500 € déjà engagés + 0,017250 € dépasseraient 0,043125 €
+   2  Redis       HINCRBY …:stats:heure:<h> refus 1 (et …:stats:jour:<j>)                   0,25 ms
+                  → refus compté ; rien dans le journal, aucun fournisseur sollicité
+  2 appels servis sur 8, et le montant engagé n'a jamais dépassé le plafond. Le coût réel étant
+  inférieur au coût réservé, le solde rend la différence : il reste du budget après coup.
+
+-- 5. Le mécanisme au ralenti : deux clients dont on force l'entrelacement
+  qui       commandes                                  résultat
+  ────────  ─────────────────────────────────────────  ────────────────────────────────────────────
+  client A  WATCH budget ; HMGET engage                lit 0,018583 €
+  client B  WATCH ; HMGET ; MULTI ; HINCRBY ; EXEC     réserve 0,002000 € → engagé 0,020583 €
+  client A  MULTI ; HINCRBY engage ; EXEC              EXEC annulé : la clé surveillée a changé
+                                                       depuis la lecture
+  client A  nouvelle tentative : WATCH ; HMGET engage  lit 0,020583 €, la valeur à jour, et décide
+                                                       sur elle
+  Sans WATCH, le client A aurait ajouté son montant à une valeur périmée : deux clients auraient
+  pu dépasser le plafond ensemble. La colonne « tentatives » du tableau 2 compte ces nouvelles
+  tentatives ; avec huit clients elles restent rares, l'expérience de concurrence les provoque en
+  nombre.
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

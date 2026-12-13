@@ -1,0 +1,13 @@
+nommage,operation,cles,slots,primaires,resultat
+nommage actuel,réserver le budget,2,2,2,"refusée : MOVED, puis EXECABORT"
+nommage actuel,solder : budget et marqueur,2,2,2,"refusée : MOVED, puis EXECABORT"
+nommage actuel,solder : statistiques,4,4,2,"refusée : MOVED, puis EXECABORT"
+nommage actuel,mettre le profil en cache,2,2,1,refusée : CROSSSLOT
+nommage actuel,chercher un modèle (index),4,4,3,refusée : CROSSSLOT
+nommage actuel,compter un appel (quota),1,1,1,exécutée
+avec étiquette {…},réserver le budget,2,1,1,exécutée
+avec étiquette {…},solder : budget et marqueur,2,1,1,exécutée
+avec étiquette {…},solder : statistiques,4,1,1,exécutée
+avec étiquette {…},mettre le profil en cache,2,1,1,exécutée
+avec étiquette {…},chercher un modèle (index),4,1,1,exécutée
+avec étiquette {…},compter un appel (quota),1,1,1,exécutée

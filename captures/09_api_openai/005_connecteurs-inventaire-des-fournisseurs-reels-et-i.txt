@@ -1,0 +1,37 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur connecteurs lister --fichier config/c
+onnecteurs.exemple.toml
+
+== Fournisseurs réels décrits dans config/connecteurs.exemple.toml ==
+  fournisseur  protocole  adresse                             variable de la clé         clé      modèles
+  €/M tokens
+  ───────────  ─────────  ──────────────────────────────────  ─────────────────────────  ───────  ──────────────────────
+  ────────────
+  openai       openai     https://api.openai.com/v1           AIGUILLEUR_CLE_OPENAI      absente  gpt-5-mini
+  à renseigner
+  anthropic    anthropic  https://api.anthropic.com/v1        AIGUILLEUR_CLE_ANTHROPIC   absente  claude-haiku-4-5
+  à renseigner
+  mistral      openai     https://api.mistral.ai/v1           AIGUILLEUR_CLE_MISTRAL     absente  mistral-large-latest
+  à renseigner
+  gemini       openai     https://generativelanguage.googlea  AIGUILLEUR_CLE_GEMINI      absente  gemini-2.5-flash
+  à renseigner
+                          pis.com/v1beta/openai
+  deepseek     openai     https://api.deepseek.com/v1         AIGUILLEUR_CLE_DEEPSEEK    absente  deepseek-chat
+  à renseigner
+  groq         openai     https://api.groq.com/openai/v1      AIGUILLEUR_CLE_GROQ        absente  llama-3.3-70b-versatil
+  à renseigner
+                                                                                                  e
+  openrouter   openai     https://openrouter.ai/api/v1        AIGUILLEUR_CLE_OPENROUTER  absente  qwen3-235b
+  à renseigner
+  AIGUILLEUR_CONNECTEURS = (non défini : tout reste simulé)
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur connecteurs inscrire --fichier config
+/connecteurs.demo.toml --app assistant-support
+
+== Inscription au catalogue : config/connecteurs.demo.toml ==
+  fournisseurs                     2
+  modèles (Cassandra, puis Redis)  2
+  applications autorisées          assistant-support
+  Les clés de démonstration du jeu de données sont publiques : pour appeler de vrais modèles,
+  délivrez une clé neuve (./aiguilleur cle --app <application> --nouvelle).
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$
+exit
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

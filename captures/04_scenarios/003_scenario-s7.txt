@@ -1,0 +1,40 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur scenario S7
+
+== S7. Révocation d'une clé en cours d'utilisation ==
+  Une clé est délivrée à l'application tri-tickets, utilisée, puis révoquée. Le profil en cache
+  vit 6 s pour la démonstration (300 s en configuration normale).
+
+-- 1. Révocation complète : la clé est refusée dès l'appel suivant
+  étape                         verdict de l'appel     Cassandra cles_api  Redis profil en cache
+  ────────────────────────────  ─────────────────────  ──────────────────  ─────────────────────────
+  clé délivrée, premier appel   servi                  active              active, expire dans 6 s
+  révocation (Cassandra, puis   —                      revoquee            absent du cache
+  DEL du profil)
+  appel suivant                 refuse : cle_revoquee  revoquee            revoquee, expire dans 6 s
+  encore un appel               refuse : cle_revoquee  revoquee            revoquee, expire dans 6 s
+
+--    Trace du premier refus : le cache est vide, la référence est relue
+   1  Redis       HGETALL aiguilleur:cle:3ab5f534…                                          0,10 ms
+                  → absent du cache
+   2  Cassandra   SELECT … FROM cles_api WHERE empreinte = ? ; SELECT … FROM                0,91 ms
+                  applications WHERE app_id = ?
+                  → application tri-tickets, clé revoquee
+   3  Redis       HSET aiguilleur:cle:3ab5f534… … ; SADD …:app:<id>:modeles … ; EXPIRE 6    0,34 ms
+                  → profil mis en cache
+   4  Redis       HINCRBY …:stats:heure:<h> refus 1 (et …:stats:jour:<j>)                   0,27 ms
+                  → refus compté ; rien dans le journal, aucun fournisseur sollicité
+  Le refus suivant ne lit plus Cassandra : le profil « revoquee » est lui-même en cache.
+
+-- 2. Révocation interrompue entre les deux bases
+  arrêt simulé : clé révoquée dans Cassandra, profil encore en cache dans Redis
+  étape                        verdict de l'appel      Cassandra cles_api  Redis profil en cache
+  ───────────────────────────  ──────────────────────  ──────────────────  ─────────────────────────
+  clé délivrée, premier appel  servi                   active              active, expire dans 6 s
+  révoquée dans Cassandra      servi ← clé révoquée,   revoquee            active, expire dans 6 s
+  seulement                    encore acceptée
+  7 s plus tard : le profil a  refuse : cle_revoquee   revoquee            revoquee, expire dans 6 s
+  expiré
+  Si la suppression du profil dans Redis n'a pas lieu, la clé révoquée reste acceptée, mais au
+  plus pendant la durée de vie du profil en cache (6 s ici). Cette durée de vie est la borne de
+  l'écart : c'est elle qu'on règle selon le risque accepté.
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

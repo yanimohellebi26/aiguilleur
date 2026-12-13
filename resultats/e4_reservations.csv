@@ -1,0 +1,25 @@
+facon,clients,repetitions,acceptees_mediane,en_trop_mediane,en_trop_max,courses_avec_depassement,reprises_par_reservation,debit_median_par_s,duree_mediane_ms
+sans protection,1,30,100.0,0.0,0,0,0.0,8634,11.6
+sans protection,2,30,100.0,0.0,1,11,0.0,13119,7.6
+sans protection,4,30,102.0,2.0,3,28,0.0,13692,7.4
+sans protection,8,30,103.0,3.0,6,30,0.0,12683,8.2
+sans protection,16,30,107.0,7.0,12,30,0.0,11779,9.1
+sans protection,32,30,115.0,15.0,20,30,0.0,10035,11.5
+WATCH / MULTI / EXEC,1,30,100.0,0.0,0,0,0.0,5653,17.7
+WATCH / MULTI / EXEC,2,30,100.0,0.0,0,0,0.99,4084,24.5
+WATCH / MULTI / EXEC,4,30,100.0,0.0,0,0,2.18,3166,31.6
+WATCH / MULTI / EXEC,8,30,100.0,0.0,0,0,3.54,2067,48.4
+WATCH / MULTI / EXEC,16,30,100.0,0.0,0,0,6.14,1294,77.3
+WATCH / MULTI / EXEC,32,30,100.0,0.0,0,0,10.37,753,132.7
+verrou SET NX EX,1,30,100.0,0.0,0,0,0.0,2845,35.1
+verrou SET NX EX,2,30,100.0,0.0,0,0,1.11,2485,40.2
+verrou SET NX EX,4,30,100.0,0.0,0,0,3.42,2185,45.8
+verrou SET NX EX,8,30,100.0,0.0,0,0,10.33,1341,74.6
+verrou SET NX EX,16,30,100.0,0.0,0,0,32.29,562,177.8
+verrou SET NX EX,32,30,100.0,0.0,0,0,86.32,232,431.9
+incrémenter puis corriger,1,30,100.0,0.0,0,0,0.0,17497,5.7
+incrémenter puis corriger,2,30,100.0,0.0,0,0,0.0,25380,3.9
+incrémenter puis corriger,4,30,100.0,0.0,0,0,0.0,26951,3.7
+incrémenter puis corriger,8,30,100.0,0.0,0,0,0.0,23757,4.2
+incrémenter puis corriger,16,30,100.0,0.0,0,0,0.0,19161,5.2
+incrémenter puis corriger,32,30,100.0,0.0,0,0,0.0,14335,7.0

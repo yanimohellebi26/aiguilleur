@@ -1,0 +1,63 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ S=$(./aiguilleur trace | grep -oE '[0-9a-f-]{36}' | head -1); echo $S
+3901e95c-f703-11f1-b34f-28d043033281
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ cqlsh -k aiguilleur -e "SELECT toTimestamp(span_id) AS debut, type, nom, acteur,
+ statut, duree_ms, tokens, parent_id FROM spans_par_session WHERE session_id = $S"
+
+ debut                           | type  | nom                            | acteur        | statut | duree_ms | tokens | parent_id
+---------------------------------+-------+--------------------------------+---------------+--------+----------+--------+------------------------------
+--------
+ 2026-12-13 14:41:03.860000+0000 | agent |                  agent-support | orchestrateur |     ok |      659 |      0 |
+   null
+ 2026-12-13 14:41:03.861000+0000 | etape |          comprendre la demande | orchestrateur |     ok |       46 |      0 | 39024690-f703-11f1-9233-2a7d0
+8b6007d
+ 2026-12-13 14:41:03.861000+0000 |   llm |                    ceres-flash | orchestrateur |     ok |       44 |     59 | 390254e6-f703-11f1-b254-8de88
+33b2932
+ 2026-12-13 14:41:03.909000+0000 | etape | chercher dans la documentation |     chercheur |     ok |      204 |      0 | 39024690-f703-11f1-9233-2a7d0
+8b6007d
+ 2026-12-13 14:41:03.909000+0000 | outil |         recherche_documentaire |     chercheur |     ok |       52 |      0 | 39099e36-f703-11f1-8ee2-2b67a
+19d5060
+ 2026-12-13 14:41:03.965000+0000 |   llm |                    ceres-flash |     chercheur |     ok |      146 |    186 | 39099e36-f703-11f1-8ee2-2b67a
+19d5060
+ 2026-12-13 14:41:04.114000+0000 | etape |            consulter le compte |     chercheur |     ok |      234 |      0 | 39024690-f703-11f1-9233-2a7d0
+8b6007d
+ 2026-12-13 14:41:04.115000+0000 | outil |                    lire_compte |     chercheur | erreur |      200 |      0 | 39290640-f703-11f1-b86e-ed9bb
+b2e287d
+ 2026-12-13 14:41:04.318000+0000 | outil |                    lire_compte |     chercheur |     ok |       28 |      0 | 39290640-f703-11f1-b86e-ed9bb
+b2e287d
+ 2026-12-13 14:41:04.350000+0000 | etape |             rédiger la réponse |     redacteur |     ok |       58 |      0 | 39024690-f703-11f1-9233-2a7d0
+8b6007d
+ 2026-12-13 14:41:04.350000+0000 |   llm |                  aquilon-moyen |     redacteur |     ok |       57 |     94 | 394cfb68-f703-11f1-bf55-cdd70
+8ed549e
+ 2026-12-13 14:41:04.410000+0000 | etape |           contrôler la réponse |     relecteur |     ok |      109 |      0 | 39024690-f703-11f1-9233-2a7d0
+8b6007d
+ 2026-12-13 14:41:04.410000+0000 | outil |               controle_qualite |     relecteur |     ok |       15 |      0 | 395610d6-f703-11f1-aaec-64922
+8cfc2bf
+ 2026-12-13 14:41:04.428000+0000 |   llm |                  aquilon-moyen |     redacteur |     ok |       90 |    184 | 395610d6-f703-11f1-aaec-64922
+8cfc2bf
+
+(14 rows)
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ docker exec aiguilleur-redis redis-cli ZREVRANGE aiguilleur:classement:outils_er
+reurs:$(date -u +%F) 0 -1 WITHSCORES
+lire_compte
+11
+recherche_documentaire
+0
+controle_qualite
+0
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur agent --graine 300 --acceleration 1 > /dev/null &
+[1] 366494
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ for i in $(seq 100); do K=$(docker exec aiguilleur-redis redis-cli --scan --patt
+ern 'aiguilleur:trace:*:ouverts'); [ -n "$K" ] && break; sleep 0.1; done; echo $K
+aiguilleur:trace:c0581be2-f703-11f1-88f2-28d043033281:ouverts
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ sleep 1; docker exec aiguilleur-redis redis-cli HGETALL $K
+c058745c-f703-11f1-8fce-da7d80634ee9
+{"parent_id": null, "type": "agent", "nom": "agent-support", "acteur": "orchestrateur", "debut": "2026-12-13T14:44:50.918102+00:00"}
+c0b88810-f703-11f1-a43e-153e249ff9ce
+{"parent_id": "c058745c-f703-11f1-8fce-da7d80634ee9", "type": "etape", "nom": "chercher dans la documentation", "acteur": "chercheur", "debut": "2026-
+12-13T14:44:51.547752+00:00"}
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ wait; docker exec aiguilleur-redis redis-cli EXISTS $K
+[1]+  Fini                    ./aiguilleur agent --graine 300 --acceleration 1 > /dev/null
+0
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$
+exit
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

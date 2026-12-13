@@ -1,0 +1,13 @@
+famille,cle,slot,primaire
+budget d'une équipe,aiguilleur:budget:donnees:2026-12,16238,cluster-3
+appels en cours,aiguilleur:appels:en_cours,10415,cluster-2
+profil d'une clé d'API,aiguilleur:cle:3f9a2c7e,5340,cluster-1
+modèles autorisés d'une appli,aiguilleur:app:sql-copilote:modeles,246,cluster-1
+quota (fenêtre courante),aiguilleur:quota:3f9a2c7e:29483521,14996,cluster-3
+fiche d'un modèle,aiguilleur:modele:aquilon-moyen,3422,cluster-1
+index : tâche « code »,aiguilleur:idx:modeles:tache:code,13924,cluster-3
+index : modèles actifs,aiguilleur:idx:modeles:statut:actif,4783,cluster-1
+index : prix,aiguilleur:idx:modeles:prix,15441,cluster-3
+classement des modèles,aiguilleur:classement:modeles:2026-12-12,15620,cluster-3
+statistiques du jour,aiguilleur:stats:jour:2026-12-12,6968,cluster-2
+derniers appels,aiguilleur:recents:appels,12744,cluster-3

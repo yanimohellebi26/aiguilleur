@@ -1,0 +1,7 @@
+effacement,application,jour,appels,requetes,duree_ms
+toutes les copies (supprimer_journee),assistant-support,2026-12-09,53,110,24.31
+la partition seule,assistant-support,2026-12-10,57,1,0.17
+toutes les copies (supprimer_journee),sql-copilote,2026-12-09,44,92,18.16
+la partition seule,sql-copilote,2026-12-10,57,1,0.29
+toutes les copies (supprimer_journee),tri-tickets,2026-12-09,38,80,19.12
+la partition seule,tri-tickets,2026-12-10,49,1,0.25

@@ -1,0 +1,288 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur etude toutes
+
+== Étude D1. Anneau, tokens et placement ==
+  nœud A (172.30.57.11) prêt en 92 s
+  nœud B (172.30.57.12) prêt en 35 s
+  nœud C (172.30.57.13) prêt en 35 s
+  schéma du projet créé et petit jeu chargé au niveau QUORUM : 1156 appels, 21 s
+
+-- a) L'anneau : trois nœuds, seize tokens chacun
+  nœud    adresse       tokens  part de l'anneau
+  ──────  ────────────  ──────  ────────────────
+  nœud A  172.30.57.11      16            32,7 %
+  nœud B  172.30.57.12      16            31,6 %
+  nœud C  172.30.57.13      16            35,7 %
+  Extrait de l'anneau, dans l'ordre des tokens : les plages des trois nœuds s'entremêlent
+  (vnodes).
+        token (fin de plage)  responsable  taille de la plage
+  ──────────────────────────  ───────────  ──────────────────
+  -9 085 887 757 600 676 837  nœud C                   1,98 %
+  -8 852 271 821 738 713 305  nœud B                   1,27 %
+  -8 472 590 060 179 338 055  nœud A                   2,06 %
+  -8 107 996 901 207 188 171  nœud C                   1,98 %
+  -7 817 971 175 063 308 937  nœud B                   1,57 %
+  -7 391 684 673 782 179 547  nœud B                   2,31 %
+  -6 960 673 192 851 511 463  nœud C                   2,34 %
+  -6 693 955 759 355 750 926  nœud A                   1,45 %
+  48 plages en tout ; un token ferme la plage ouverte par le token précédent.
+
+-- b) Où vont six partitions du journal (appels_par_application_jour)
+Cassandra › SELECT app_id, jour, token(app_id, jour) FROM appels_par_application_jour
+  app_id             jour               token(app_id, jour)  appels  RF = 1  RF = 2  RF = 3
+  ─────────────────  ──────────  ──────────────────────────  ──────  ──────  ──────  ──────
+  assistant-support  2026-12-10   8 657 112 796 565 539 048      57  C       C A     C A B
+  sql-copilote       2026-12-10  -9 153 062 071 064 392 841      57  C       C B     C B A
+  assistant-support  2026-12-11  -8 624 211 242 744 735 739      56  A       A C     A C B
+  assistant-support  2026-12-09  -5 745 876 271 673 679 115      53  A       A C     A C B
+  banc-essai         2026-12-09  -1 706 786 490 875 228 139      53  B       B A     B A C
+  tri-tickets        2026-12-11   7 762 833 230 633 274 784      50  B       B C     B C A
+  RF = 1, 2, 3 : nœuds qui gardent la partition, le nœud responsable en premier, obtenus en
+  parcourant l'anneau à la main.
+  Vérification : pour les 56 partitions du journal, le parcours à la main donne le même placement
+  que le pilote (keyspace à deux répliques) dans 56 cas sur 56.
+
+-- c) Part des appels dont chaque nœud est responsable, selon la clé de partition
+  clé de partition   table                        partitions  nœud A  nœud B  nœud C  écart
+  ─────────────────  ───────────────────────────  ──────────  ──────  ──────  ──────  ────────
+  (app_id, jour)     appels_par_application_jour          56  27,2 %  38,2 %  34,6 %  +6,6 pt
+  (modele_id, jour)  appels_par_modele_jour               78  23,5 %  36,1 %  40,4 %  +4,7 pt
+  (app_id)           variante sans le jour (E6)           16  26,2 %  24,1 %  49,7 %  +13,9 pt
+  (equipe_id, mois)  usage_par_equipe_mois                 5  60,3 %   0,0 %  39,7 %  +27,6 pt
+  part de l'anneau   —                                     —  32,7 %  31,6 %  35,7 %  —
+  Part des 1 156 appels dont chaque nœud est responsable (première réplique) · écart : plus grand
+  dépassement d'un nœud par rapport à sa part de l'anneau, en points.
+
+-- Fichiers écrits (189 s)
+  resultats/d1_anneau.csv
+  resultats/d1_repartition.csv
+  resultats/figures/d1_repartition_selon_la_cle.png
+
+== Étude D2. Niveaux de cohérence et pannes ==
+  nœud A (172.30.57.11) prêt en 1 s
+  nœud B (172.30.57.12) prêt en 0 s
+  nœud C (172.30.57.13) prêt en 0 s
+  Projet branché sur la grappe : keyspace « aiguilleur_etude », trois répliques, niveau QUORUM par
+  défaut.
+
+-- a) Ce qui reste possible selon le nombre de nœuds en service (trois répliques)
+Cassandra › UPDATE applications SET quota_par_minute = ? WHERE app_id = ? -- l'écriture
+Cassandra › SELECT * FROM applications WHERE app_id = ? -- la lecture
+  en service   opération  ONE       QUORUM                         ALL
+  ───────────  ─────────  ────────  ─────────────────────────────  ─────────────────────────────
+  3 (A, B, C)  écriture   acceptée  acceptée                       acceptée
+  3 (A, B, C)  lecture    acceptée  acceptée                       acceptée
+  2 (A, B)     écriture   acceptée  acceptée                       refusée (3 exigées, 2 en vie)
+  2 (A, B)     lecture    acceptée  acceptée                       refusée (3 exigées, 2 en vie)
+  1 (A)        écriture   acceptée  refusée (2 exigées, 1 en vie)  refusée (3 exigées, 1 en vie)
+  1 (A)        lecture    acceptée  refusée (2 exigées, 1 en vie)  refusée (3 exigées, 1 en vie)
+  Réponses exigées : ONE 1, QUORUM 2 (⌊3 / 2⌋ + 1), ALL 3. Le coordinateur refuse sans rien tenter
+  quand il sait qu'il ne les obtiendra pas. Arrêt propre de C constaté par A et B en 5 s.
+
+-- b) Durée d'une opération selon le niveau, les trois nœuds en service
+  niveau  réponses attendues  opération  mesures  médiane  95e centile
+  ──────  ──────────────────  ─────────  ───────  ───────  ───────────
+  ONE                      1  écriture       200  0,47 ms      0,58 ms
+  ONE                      1  lecture        200  1,75 ms      2,52 ms
+  QUORUM                   2  écriture       200  0,75 ms      0,99 ms
+  QUORUM                   2  lecture        200  1,71 ms      2,25 ms
+  ALL                      3  écriture       200  0,64 ms      0,88 ms
+  ALL                      3  lecture        200  1,56 ms      2,04 ms
+
+-- c) Une révocation écrite au niveau ONE, puis relue
+  en service  opération                         niveau  coordinateur  résultat
+  ──────────  ────────────────────────────────  ──────  ────────────  ─────────────────────────────
+  A B C       clé délivrée (statut « active »)  QUORUM  —             acceptée
+  A B         révocation de la clé              ONE     A             acceptée
+  A B         lecture de la clé                 ONE     B             statut « revoquee »
+  C           lecture de la clé                 ONE     C             statut « active »
+  C           lecture de la clé                 QUORUM  C             refusée (2 exigées, 1 en vie)
+  A B C       lecture de la clé                 QUORUM  C             statut « revoquee »
+  A B C       lecture de la clé                 ONE     C             statut « revoquee »
+  La règle W + R > RF, avec RF = 3 :
+  écriture  lecture  W + R      recouvrement  pannes tolérées (écr.)  pannes tolérées (lect.)
+  ────────  ───────  ─────────  ────────────  ──────────────────────  ───────────────────────
+  ONE       ONE      1 + 1 = 2  non                                2                        2
+  QUORUM    ONE      2 + 1 = 3  non                                1                        2
+  ONE       QUORUM   1 + 2 = 3  non                                2                        1
+  QUORUM    QUORUM   2 + 2 = 4  oui                                1                        1
+  ALL       ONE      3 + 1 = 4  oui                                0                        2
+  ONE       ALL      1 + 3 = 4  oui                                2                        0
+  recouvrement : toute lecture interroge au moins une réplique qui a reçu l'écriture · pannes
+  tolérées : nombre de nœuds qui peuvent manquer sans que l'opération soit refusée.
+
+-- d) Vingt appels de la passerelle, tout le projet au niveau QUORUM
+  nœuds en service  appels servis  interrompus (quorum inaccessible)  réservations en suspens
+  ────────────────  ─────────────  ─────────────────────────────────  ───────────────────────
+  3 (A, B, C)                  20                                  0                        0
+  2 (A, B)                     20                                  0                        0
+  1 (A)                         0                                 20                       20
+  Avec un seul nœud, l'appel s'arrête à sa première écriture Cassandra (l'intention), après la
+  réservation dans Redis : c'est une interruption « après la réservation », déjà étudiée dans
+  l'expérience 5.
+  grappe revenue à trois nœuds  réservations en suspens  engagé (Redis)  dépensé (Cassandra)
+  ────────────────────────────  ───────────────────────  ──────────────  ───────────────────
+  avant la reprise                                   20      0,005812 €           0,003832 €
+  après la reprise                                    0      0,003832 €           0,003832 €
+  Reprise : 20 réservations libérées en 82 ms. Cassandra n'en avait aucune trace : ces appels
+  n'ont rien coûté, et le montant engagé retombe sur la dépense consignée.
+
+-- Fichiers écrits (108 s)
+  resultats/d2_matrice.csv
+  resultats/d2_durees.csv
+  resultats/d2_revocation.csv
+  resultats/d2_passerelle.csv
+
+== Étude D3. Persistance de Redis ==
+  Quatre Redis jetables démarrés : aucune persistance (save "" · appendonly no) ; RDB (BGSAVE)
+  (save "" · appendonly no · BGSAVE) ; AOF, fsync par seconde (appendonly yes · appendfsync
+  everysec) ; AOF, fsync par écriture (appendonly yes · appendfsync always).
+
+-- a) Ce que contient le journal AOF après quatre commandes sur un budget
+      AOF › SELECT 0
+      AOF › HSET aiguilleur:budget:recherche:2026-12 plafond 500000000
+      AOF › HINCRBY aiguilleur:budget:recherche:2026-12 engage 16980
+      AOF › HINCRBY aiguilleur:budget:recherche:2026-12 engage -16980
+      AOF › HINCRBY aiguilleur:budget:recherche:2026-12 depense 4200
+  Le journal garde les commandes d'écriture elles-mêmes, dans l'ordre : au redémarrage, Redis les
+  rejoue. (SELECT 0 désigne la base ; les lectures n'y figurent pas.)
+
+-- b) Coût d'une écriture selon la persistance
+  à la suite               écritures  médiane  95e centile  écritures par seconde
+  ───────────────────────  ─────────  ───────  ───────────  ─────────────────────
+  aucune persistance           3 000  0,03 ms      0,04 ms                 29 774
+  AOF, fsync par seconde       3 000  0,03 ms      0,05 ms                 27 629
+  AOF, fsync par écriture      3 000  1,31 ms      1,56 ms                    734
+  après une pause          écriture (1 s)  lecture (1 s)  écriture (5 s)  lecture (5 s)
+  ───────────────────────  ──────────────  ─────────────  ──────────────  ─────────────
+  aucune persistance              0,41 ms        0,39 ms         0,45 ms        0,41 ms
+  AOF, fsync par seconde          3,48 ms        0,41 ms         1,50 ms        0,24 ms
+  AOF, fsync par écriture         6,08 ms        0,36 ms         2,90 ms        0,31 ms
+  Après une pause : médiane de six essais, chaque opération étant précédée d'une attente d'une ou
+  de cinq secondes. La lecture donne le coût du réveil du client et du serveur, sans écriture sur
+  disque.
+
+-- c) Arrêt brutal (SIGKILL) : que retrouve-t-on au redémarrage ?
+  configuration            INCR acquittés  relus au redémarrage  perdus  redémarrage
+  ───────────────────────  ──────────────  ────────────────────  ──────  ───────────
+  aucune persistance               61 822                     0  61 822       1,88 s
+  RDB (BGSAVE)                     62 848                31 389  31 459       1,44 s
+  AOF, fsync par seconde           50 370                50 370       0       0,76 s
+  AOF, fsync par écriture           1 503                 1 503       0       1,87 s
+  RDB : l'instantané a été demandé après 31 389 incréments et s'est terminé en 99 ms ; tout ce qui
+  a suivi est perdu. AOF : rien n'est perdu ici, y compris avec fsync chaque seconde — l'arrêt du
+  processus ne fait pas disparaître ce que le système a déjà reçu (voir les limites).
+
+-- Fichiers écrits (88 s)
+  resultats/d3_cout_des_ecritures.csv
+  resultats/d3_arret_brutal.csv
+  resultats/figures/d3_cout_d_une_ecriture.png
+
+== Étude D4. Réplication, WAIT et Sentinel ==
+  En service : redis-1 (primaire), redis-2 et redis-3 (réplicas), tous trois avec journal AOF ;
+  trois Sentinels (quorum 2, primaire déclaré absent après 2 s sans réponse).
+
+-- a) Lire sur un réplica juste après avoir écrit sur le primaire
+  écriture sur le primaire  essais  lectures en retard     part  durée médiane  95e centile
+  ────────────────────────  ──────  ──────────────────  ───────  ─────────────  ───────────
+  SET                        2 000                2000  100,0 %        0,04 ms      0,07 ms
+  SET puis WAIT 1 100        2 000                   6    0,3 %        0,14 ms      0,25 ms
+  SET puis WAIT 2 100        2 000                   0    0,0 %        0,14 ms      0,25 ms
+  lectures en retard : le réplica redis-2 ne rend pas encore la valeur qui vient d'être acquittée
+  par le primaire · durée : celle de l'écriture, WAIT compris.
+
+-- b) Les deux réplicas ne répondent plus : que dit WAIT ?
+  étape                           résultat                                         durée
+  ──────────────────────────────  ─────────────────────────────────────────────  ───────
+  SET sur le primaire             acceptée                                       0,44 ms
+  WAIT 1 300                      0 réplica a acquitté                            309 ms
+  GET sur le primaire             « écrit pendant que les réplicas sont figés »        —
+  réplicas relâchés, WAIT 2 2000  2 réplicas ont acquitté                        0,23 ms
+  WAIT rend le nombre de réplicas qui ont acquitté ; à l'expiration du délai, l'écriture n'est pas
+  annulée.
+
+-- c) Cinq écritures acquittées, puis perdues à la bascule
+  étape                                        résultat                     compteur
+  ───────────────────────────────────────────  ───────────────────────────  ────────
+  compteur mis à 100 sur redis-1, WAIT 2 1000  2 réplicas ont acquitté           100
+  réplicas coupés du réseau ; 5 INCR           5 acquittements du primaire       105
+  WAIT 1 300                                   0 réplica a acquitté              105
+  redis-1 tué, réseau rétabli                  redis-3 promu après 3,2 s         100
+  redis-1 redémarre et relit son journal       il se croit primaire              105
+  Sentinel le rattache à redis-3               réplica après 15,0 s              100
+  5 écritures acquittées par le primaire n'existent plus nulle part. Le seul signe avant-coureur
+  était le résultat de WAIT (0 réplica).
+
+-- d) Bascule sous trafic : le primaire est tué pendant qu'un client écrit toutes les 5 ms
+  essai  primaire tué  promu    acquittées avant  annonce  sans écriture  refusées  perdues
+  ─────  ────────────  ───────  ────────────────  ───────  ─────────────  ────────  ───────
+      1  redis-3       redis-2               551   3,50 s         3,47 s        83        0
+      2  redis-2       redis-3               905   6,16 s         6,12 s       245        0
+      3  redis-3       redis-2               482   3,93 s         3,89 s       214        0
+  annonce : délai après lequel les Sentinels donnent l'adresse du nouveau primaire · sans écriture
+  : délai entre l'arrêt et la première écriture réussie · refusées : tentatives d'écriture
+  échouées dans l'intervalle · perdues : écritures acquittées avant l'arrêt et absentes du nouveau
+  primaire.
+
+-- e) Sans quorum de Sentinels
+  étape                           ce que dit sentinelle-1       autres Redis
+  ──────────────────────────────  ────────────────────────────  ──────────────────────────────
+  2 Sentinels arrêtés, redis-2    primaire : redis-2, absent    redis-1 réplica, redis-3
+  tué, 8 s d'attente              selon lui seul                réplica
+  les deux Sentinels redémarrent  primaire : redis-3, promu     redis-1 réplica, redis-3
+                                  après 4,4 s                   primaire
+  Un Sentinel seul peut soupçonner la panne ; il en faut deux pour la déclarer (quorum) et une
+  majorité pour autoriser la bascule. Tant qu'elle manque, les réplicas restent réplicas : aucune
+  écriture possible.
+
+-- Fichiers écrits (114 s)
+  resultats/d4_retard_de_replication.csv
+  resultats/d4_bascules.csv
+  resultats/d4_bascule_essai_1.csv
+  resultats/figures/d4_bascule_sous_trafic.png
+
+== Étude D5. Les clés du projet dans un Redis Cluster ==
+  Grappe de trois primaires : cluster-1 (172.30.57.51) slots 0-5460 ; cluster-2 (172.30.57.52)
+  slots 5461-10922 ; cluster-3 (172.30.57.53) slots 10923-16383
+
+-- a) Où vont les clés du projet
+  famille                        exemple de clé                             slot  primaire
+  ─────────────────────────────  ────────────────────────────────────────  ─────  ─────────
+  budget d'une équipe            aiguilleur:budget:donnees:2026-12         16238  cluster-3
+  appels en cours                aiguilleur:appels:en_cours                10415  cluster-2
+  profil d'une clé d'API         aiguilleur:cle:3f9a2c7e                    5340  cluster-1
+  modèles autorisés d'une appli  aiguilleur:app:sql-copilote:modeles         246  cluster-1
+  quota (fenêtre courante)       aiguilleur:quota:3f9a2c7e:29483521        14996  cluster-3
+  fiche d'un modèle              aiguilleur:modele:aquilon-moyen            3422  cluster-1
+  index : tâche « code »         aiguilleur:idx:modeles:tache:code         13924  cluster-3
+  index : modèles actifs         aiguilleur:idx:modeles:statut:actif        4783  cluster-1
+  index : prix                   aiguilleur:idx:modeles:prix               15441  cluster-3
+  classement des modèles         aiguilleur:classement:modeles:2026-12-12  15620  cluster-3
+  statistiques du jour           aiguilleur:stats:jour:2026-12-12           6968  cluster-2
+  derniers appels                aiguilleur:recents:appels                 12744  cluster-3
+  slot = CRC16(clé) mod 16384, calculé par CLUSTER KEYSLOT.
+
+-- b) Les opérations du projet qui touchent plusieurs clés
+  nommage actuel :
+  opération                    clés  slots  primaires  sur la grappe
+  ───────────────────────────  ────  ─────  ─────────  ───────────────────────────────
+  réserver le budget              2      2          2  refusée : MOVED, puis EXECABORT
+  solder : budget et marqueur     2      2          2  refusée : MOVED, puis EXECABORT
+  solder : statistiques           4      4          2  refusée : MOVED, puis EXECABORT
+  mettre le profil en cache       2      2          1  refusée : CROSSSLOT
+  chercher un modèle (index)      4      4          3  refusée : CROSSSLOT
+  compter un appel (quota)        1      1          1  exécutée
+  avec étiquette {…} :
+  opération                    clés  slots  primaires  sur la grappe
+  ───────────────────────────  ────  ─────  ─────────  ─────────────
+  réserver le budget              2      1          1  exécutée
+  solder : budget et marqueur     2      1          1  exécutée
+  solder : statistiques           4      1          1  exécutée
+  mettre le profil en cache       2      1          1  exécutée
+  chercher un modèle (index)      4      1          1  exécutée
+  compter un appel (quota)        1      1          1  exécutée
+
+-- Fichiers écrits (5 s)
+  resultats/d5_familles.csv
+  resultats/d5_operations.csv
+  6 conteneur(s) de l'étude retiré(s), réseau « aiguilleur-etude » supprimé.
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

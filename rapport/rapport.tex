@@ -1,0 +1,496 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=1.8cm,top=1.6cm,bottom=1.8cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage[section]{placeins}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../captures/}{../resultats/figures/}}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\setlist{nosep,leftmargin=1.2em}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+% capture d'écran recadrée : \capture{largeur}{rognage gauche bas droite haut}{fichier}
+\newcommand{\capture}[3]{\includegraphics[width=#1,trim=#2,clip]{#3}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ page de garde
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\large Master 2 IASD, Université Paris Dauphine-PSL\par}
+{\large Bases de données NoSQL\par}
+\vspace{2.5cm}
+{\Huge\bfseries Aiguilleur\par}
+\vspace{0.4cm}
+{\LARGE Une passerelle LLM sur Cassandra et Redis\par}
+\vspace{2.5cm}
+{\Large Yani MOHELLEBI\par}
+\vspace{0.3cm}
+{\large Projet individuel, décembre 2026\par}
+\vfill
+\begin{minipage}{0.8\textwidth}\small
+Code, notebooks exécutés et données : dossier du projet (voir \code{README.md}). Toutes les
+captures de ce rapport sont des exécutions réelles sur ma machine (Ubuntu, Cassandra 5.0.9 en local,
+Redis 8.0 dans Docker) ; elles se refont avec \code{scripts/rejouer\_captures.sh}.
+\end{minipage}
+\vspace{1cm}
+\end{titlepage}
+
+% ------------------------------------------------------------------ 1
+\section{Contexte et objectifs}
+
+L'idée vient d'un projet précédent, Hémicycle~12\footnote{\url{https://github.com/yanimohellebi26/hemicycle-12}}.
+C'est une simulation multi-agents : douze commissaires, des agents LLM ancrés chacun dans un corpus de
+rapports publics par RAG, débattent puis votent sur des projets de loi de la présidentielle. Les douze
+agents tournent chez sept fournisseurs (OpenAI, Anthropic, Mistral, Gemini, DeepSeek, Groq et OpenRouter),
+appelés via LiteLLM avec des modèles de repli, et j'étudie ensuite comment les opinions convergent ou se
+polarisent au fil des tours. Une séance de trois tours, c'est 36 appels payants répartis entre des
+fournisseurs qui ont chacun leur console et leur facture. C'est surtout pour suivre cette utilisation
+(combien d'appels, chez quel fournisseur et pour quel coût) que je suis parti sur ce genre de projet.
+
+Aiguilleur reprend ce besoin pour une entreprise où plusieurs équipes appellent des modèles chez
+différents fournisseurs. Sans point d'entrée commun, personne ne sait quelle équipe consomme quoi, un
+dépassement de budget ne se voit qu'à la facture, et la panne d'un fournisseur bloque toutes les
+applications qui l'utilisent. Aiguilleur est donc une \emph{passerelle} placée entre les applications
+et les fournisseurs. Pour chaque appel, elle vérifie la clé d'API, applique un quota par minute et un
+budget mensuel par équipe, choisit le modèle (le moins cher qui sait faire la tâche, avec repli si le
+fournisseur est en panne), ressert une réponse déjà calculée quand c'est possible, puis consigne
+l'appel. Elle suit aussi les sessions d'agents (une suite d'appels liés) et calcule coûts et classements.
+
+Le projet utilise deux bases. Redis porte les contrôles faits à chaque appel, en quelques millisecondes,
+sur des compteurs qui changent sans arrêt. Cassandra garde ce qui doit durer : la référence des comptes
+et du catalogue, et le journal des appels, qui grossit sans fin et se relit selon plusieurs critères
+(par application, par modèle, par session). Les fournisseurs sont simulés (latence, tokens, pannes) :
+le sujet du cours porte sur les bases de données.
+
+% ------------------------------------------------------------------ 2
+\section{Environnement et architecture}
+
+Tout tourne en local sous Ubuntu : Python 3.13 (pilotes \code{cassandra-driver} 3.30 et \code{redis} 7.4),
+Cassandra 5.0.9 installé sur la machine (un nœud), Redis 8.0 dans un conteneur Docker (port 6380, journal
+AOF). Le code est un paquet Python (\code{src/aiguilleur}) qu'on utilise par la ligne de commande
+(\code{./aiguilleur}), quatre notebooks exécutés, des tests \code{pytest} et une interface Streamlit. Les paramètres de connexion
+viennent de variables d'environnement (\code{.env.example}) ; aucun secret n'est dans le dépôt.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[font=\small,
+  boite/.style={draw,rounded corners=2pt,align=center,minimum height=8mm,inner sep=4pt},
+  fl/.style={-{Stealth[length=2mm]},thick}]
+\node[boite,fill=blue!6,minimum width=4.6cm] (gw) at (0,0) {\textbf{Passerelle Aiguilleur} (Python)\\contrôle, routage, journal, solde};
+\node[boite,fill=gray!8] (apps) at (-6.2,0) {Applications\\(assistants, agents, lots)};
+\node[boite,fill=gray!8] (prov) at (5.6,0) {Fournisseurs\\(simulés)};
+\node[boite,fill=red!6,text width=5.4cm] (redis) at (-4.6,-2.6) {\textbf{Redis} : profils en cache, quotas, budgets
+  en cours, index du catalogue, cache des réponses, sessions, classements};
+\node[boite,fill=cyan!6,text width=5.4cm] (cass) at (4.6,-2.6) {\textbf{Cassandra} : comptes, clés, catalogue de
+  référence, journal des appels (5 tables), usage mensuel};
+\draw[fl] (apps) -- node[above,font=\footnotesize]{appel} (gw);
+\draw[fl] (gw) -- (prov);
+\draw[fl,<->] (gw.south west) ++(0.5,0) -- node[left,align=right,font=\footnotesize,pos=0.45]{à chaque appel\\(< 1 ms)} (redis.north east);
+\draw[fl,<->] (gw.south east) ++(-0.5,0) -- node[right,align=left,font=\footnotesize,pos=0.45]{intention, journal,\\référence} (cass.north west);
+\draw[fl,dashed] (cass.west) -- node[below,align=center,font=\footnotesize]{reconstruction,\\réconciliation} (redis.east);
+\end{tikzpicture}
+\caption{Architecture d'Aiguilleur. La CLI, les notebooks, les tests et l'interface appellent les mêmes fonctions que la passerelle.}
+\end{figure}
+
+% ------------------------------------------------------------------ 3
+\section{Analyse des besoins d'accès}
+
+J'ai d'abord listé les opérations de chaque fonctionnalité, avec la donnée lue ou écrite, le critère
+d'accès et sa fréquence. Les deux modèles en découlent : ce qui est lu à chaque appel va dans Redis ;
+ce qui doit durer et se relire par un critère connu va dans une table Cassandra dédiée.
+
+\begin{table}[!htb]
+\small
+\begin{tabularx}{\textwidth}{@{}p{4.3cm}Lp{2.1cm}p{4.7cm}@{}}
+\toprule
+Opération & Données et critère d'accès & Fréquence & Base et structure \\
+\midrule
+Vérifier la clé d'API & profil de la clé et de son application, par empreinte & chaque appel & Redis HASH (300 s), sinon Cassandra \code{cles\_api}, \code{applications} \\
+Quota par minute & compteur par clé et fenêtre & chaque appel & Redis STRING \code{INCR} + \code{EXPIRE} \\
+Budget mensuel d'une équipe & plafond et montant engagé ; équipe et mois & chaque appel & Redis HASH sous \code{WATCH} \\
+Choisir un modèle & tâche, statut, prix, contexte, qualité & appel sans modèle & Redis : SET et ZSET d'index \\
+Resservir une réponse & empreinte de la requête & appel à température 0 & Redis STRING avec \code{EX} \\
+Suspendre un fournisseur & échecs consécutifs & sur erreur & Redis \code{INCR}, \code{SET EX} \\
+Consigner l'appel & appel complet, par identifiant & chaque appel & Cassandra \code{appels\_par\_id} \\
+Derniers appels d'une application & application, jour, ordre antichronologique & tableau de bord & Cassandra \code{appels\_par\_application\_jour} \\
+Incidents d'un modèle & modèle, jour, statut & analyse & Cassandra \code{appels\_par\_modele\_jour} \\
+Rejouer une session d'agents & session, ordre des étapes & débogage & Cassandra \code{appels\_par\_session} \\
+Dépense d'une équipe sur un mois & équipe, mois, détail par jour & facturation & Cassandra \code{usage\_par\_equipe\_mois} \\
+Trafic et classements du jour & compteurs par heure, jour, modèle & en continu & Redis HASH, ZSET, LIST \\
+\bottomrule
+\end{tabularx}
+\caption{Besoins d'accès et base sollicitée.}
+\end{table}
+
+% ------------------------------------------------------------------ 4
+\section{Modèle Cassandra}
+
+Le keyspace \code{aiguilleur} (SimpleStrategy, un réplica sur mon nœud unique) contient 13 tables, un type
+\code{tarif} et un index secondaire (figure~\ref{fig:etat}). Je suis la règle du cours : \emph{une table
+par requête}, aucune requête métier avec \code{ALLOW FILTERING}.
+
+\begin{figure}[!htb]
+\centering
+\capture{0.7\textwidth}{0 708 0 0}{01_environnement/002_etat-des-deux-bases.png}
+\caption{\code{./aiguilleur etat} : connexions et tables du keyspace avec leurs clés (la suite de la sortie compte les clés Redis par famille).}
+\label{fig:etat}
+\end{figure}
+
+Les tables de référence (\code{modeles}, \code{fournisseurs}, \code{equipes}, \code{applications},
+\code{cles\_api}) ont une clé primaire simple, car on y accède toujours par identifiant. J'y utilise une
+collection quand la donnée en est une : \code{taches set<text>} et \code{secours list<text>} (l'ordre du
+repli) pour un modèle ; \code{modeles\_autorises set}, \code{preferences map<text,text>} et
+\code{etiquettes set} (ajoutée par \code{ALTER TABLE}) pour une application. Le tarif est un UDT
+\code{frozen<tarif>}, puisqu'il change toujours en bloc. \code{modeles\_par\_fournisseur} et
+\code{applications\_par\_equipe} sont des copies qui répondent à « les modèles d'un fournisseur » et
+à « les applications d'une équipe ».
+
+Chaque appel est écrit dans quatre tables du journal, une par besoin : \code{appels\_par\_id}, de clé
+\code{appel\_id} (un \code{timeuuid}) ; \code{appels\_par\_application\_jour}, partitionnée par
+\code{(app\_id, jour)} avec le clustering \code{appel\_id DESC}, qui rend les derniers appels déjà
+triés ; \code{appels\_par\_modele\_jour}, dont le clustering \code{(statut, appel\_id)} fait des
+« erreurs d'un modèle un jour donné » une tranche contiguë d'une seule partition ;
+\code{appels\_par\_session}, triée par ordre d'étape. Avec le jour dans la clé de partition, une
+application très active ne crée pas une partition qui grossit sans fin.
+
+L'intention d'appel (ligne \code{en\_cours}) est écrite avec \code{USING TTL 86400}, le texte du prompt
+et de la réponse avec \code{USING TTL 604800} ; les métadonnées de l'appel restent. La table
+\code{usage\_par\_equipe\_mois}, de clé \code{((equipe\_id, mois), jour, app\_id, modele\_id)}, est
+calculée par l'application à partir du journal, car l'agrégation par groupe de Cassandra n'est pas au
+programme ; la facture d'un mois se lit ainsi dans une seule partition. Enfin, l'index secondaire
+\code{appels\_application\_statut} sur \code{statut} ne sert qu'avec la clé de partition (« les erreurs
+de telle application tel jour ») ; l'expérience E6 mesure ce qu'il coûte sans elle.
+
+% ------------------------------------------------------------------ 5
+\section{Modèle Redis}
+
+Toutes les clés commencent par \code{aiguilleur:}. Les montants sont en micro-euros entiers pour être
+incrémentés sans erreur d'arrondi. Aucune fonction métier n'utilise \code{KEYS} ou \code{SCAN} : chaque
+clé se reconstruit à partir de ce que l'on sait déjà (empreinte, équipe, jour).
+
+\begin{table}[!htb]
+\small
+\begin{tabularx}{\textwidth}{@{}p{4.9cm}p{1.3cm}Lp{2.3cm}@{}}
+\toprule
+Clé & Type & Contenu et usage & Expiration \\
+\midrule
+\code{cle:<empreinte>}, \code{app:<id>:modeles} & HASH, SET & profil d'une clé d'API, modèles autorisés (\code{SISMEMBER}) & 300 s \\
+\code{quota:<empreinte>:<fenêtre>} & STRING & compteur de la minute (\code{INCR}) & 120 s \\
+\code{budget:<équipe>:<mois>} & HASH & plafond, engagé, appels soldés (\code{HINCRBY} sous \code{WATCH}) & non \\
+\code{appels:en\_cours} & ZSET & réservations non soldées, score = instant & non \\
+\code{modele:<id>} & HASH & fiche d'un modèle (copie de Cassandra) & non \\
+\code{idx:modeles:tache:<t>}, \code{…:statut:<s>} & SET & index de tâche, de fournisseur, de statut & non \\
+\code{idx:modeles:prix}, \code{…:contexte}, \code{…:qualite} & ZSET & index triés pour les critères de plage & non \\
+\code{idx:modeles:actifs:<tâche>:prix} & ZSET & index combiné du routage : un seul \code{ZRANGE} & non \\
+\code{cache:rep:<empreinte>}, \code{cache:gen:<modèle>} & STRING & réponse en JSON ; numéro de génération pour l'invalidation & 3600 s \\
+\code{session:<id>}, \code{…:messages} & HASH, LIST & état d'une session d'agents, 6 derniers échanges & 900 s \\
+\code{classement:<nom>:<jour>} & ZSET & modèles et applications par appels, coût, latence & 40 jours \\
+\code{stats:heure:<h>}, \code{stats:jour:<j>} & HASH & compteurs de trafic par heure et par jour & 2 / 40 jours \\
+\code{recents:appels} & LIST & 50 derniers appels (\code{LPUSH} puis \code{LTRIM}) & non \\
+\code{fournisseur:<id>:echecs}, \code{…:suspendu} & STRING & échecs consécutifs ; suspension après 3 échecs & 60 s / 30 s \\
+\bottomrule
+\end{tabularx}
+\caption{Familles de clés Redis (préfixe \code{aiguilleur:} omis).}
+\end{table}
+
+La recherche multicritère croise ces index : \code{ZINTERSTORE} sur l'index de prix, les ensembles de
+la tâche et des modèles actifs (poids nul pour ces derniers), puis \code{ZRANGESTORE … BYSCORE} pour les
+plages de contexte ou de prix. Toutes les écritures du catalogue passent par une seule fonction qui met
+à jour la fiche et ses index dans une transaction.
+La figure~\ref{fig:redis} montre quelques-unes de ces clés dans \code{redis-cli}.
+
+\begin{figure}[!htb]
+\centering
+\capture{0.5\textwidth}{0 188 0 0}{03_redis/001_structures-redis-du-projet-dans-redis-cli.png}
+\caption{Les structures Redis dans \code{redis-cli} : fiche d'un modèle (HASH), index combiné du routage
+(ZSET), intersection de deux index de tâches (SET), budget d'une équipe, classement d'un jour et sa durée de vie.}
+\label{fig:redis}
+\end{figure}
+
+% ------------------------------------------------------------------ 6
+\section{Complémentarité et cohérence}\label{sec:coherence}
+
+Cassandra est la source de vérité pour les comptes, les clés, le catalogue et le journal. Redis ne
+contient que des copies (profils, fiches et index), des états courts (quotas, sessions, suspensions) et
+des valeurs dérivées (budgets en cours, classements). \code{./aiguilleur redis initialiser} reconstruit tout
+son contenu depuis Cassandra ; le scénario S10 le vérifie en partant d'un Redis vide.
+
+Quand l'administrateur modifie une donnée (tarif, statut d'un modèle, révocation d'une clé), il écrit
+d'abord dans Cassandra, puis efface ou réécrit la copie Redis ; si cette seconde écriture échoue, la durée de vie de la copie borne l'écart (300 s pour un
+profil, voir E5). Pour le cache des réponses, un changement de tarif incrémente \code{cache:gen:<modèle>}
+et toutes les anciennes réponses deviennent inaccessibles d'un coup.
+
+Un appel écrit dans les deux bases sans transaction commune. L'ordre est fixé pour qu'un arrêt à
+n'importe quel moment laisse un état réparable :
+\begin{enumerate}
+\item Redis : réservation du coût maximal sur le budget et marqueur dans \code{appels:en\_cours} (une transaction) ;
+\item Cassandra : intention \code{en\_cours} dans \code{appels\_par\_id} (TTL 24 h) ;
+\item appel au fournisseur ;
+\item Cassandra : consignation dans les tables de consultation puis dans \code{appels\_par\_id} ;
+\item Redis : solde (coût réel, retrait du marqueur, classements, statistiques) dans un seul \code{MULTI}/\code{EXEC}.
+\end{enumerate}
+La réconciliation (\code{./aiguilleur reconcilier}) parcourt les marqueurs restés en place et lit
+Cassandra : pas de ligne, la réservation est libérée ; ligne \code{en\_cours}, l'appel est terminé avec
+les données déjà écrites ou consigné \og interrompu \fg{} au coût maximal ; ligne complète, il ne manquait
+que le solde. Un verrou \code{SET NX EX} empêche deux réconciliations en même temps. Quand l'issue d'un
+appel reste inconnue, il est compté au coût maximal : la seule erreur possible sur la dépense est donc
+une surestimation.
+
+% ------------------------------------------------------------------ 7
+\section{Jeu de données}
+
+Le jeu est généré par \code{./aiguilleur donnees generer --taille petit|moyen|grand} avec une graine fixe,
+donc identique à chaque fois : 6 fournisseurs fictifs, 24 modèles, 5 équipes, 16 applications aux
+profils différents (assistant, lot, RAG, agents), et un journal de 4 à 60 jours (de 1\,156 à 179\,869
+appels) avec sessions d'agents, erreurs, réponses en cache et une panne de fournisseur. Le chargement
+utilise \code{INSERT … JSON} pour les fournisseurs et des requêtes préparées exécutées en parallèle pour
+le journal ; \code{./aiguilleur donnees controler} recompte chaque table.
+
+% ------------------------------------------------------------------ 8
+\section{Requêtes, fonctionnalités et scénarios}
+
+Les requêtes CQL du projet sont des fonctions Python (une par besoin, dans \code{src/aiguilleur/cassandra\_db}) ;
+la figure~\ref{fig:cql} en montre quelques-unes telles qu'on les tape dans \code{cqlsh}.
+
+\begin{figure}[H]
+\centering
+\capture{0.52\textwidth}{0 100 0 142}{02_cassandra/001_requetes-cql-du-projet-dans-cqlsh.png}
+\caption{Requêtes du projet dans \code{cqlsh} : derniers appels d'une application (partition
+\code{(app\_id, jour)}, déjà triés), erreurs d'un modèle (tranche \code{statut = \textquotesingle{}erreur\textquotesingle{}} de la partition),
+facture d'une équipe, collections et \code{writetime()} d'un profil d'application.}
+\label{fig:cql}
+\end{figure}
+
+
+La ligne de commande expose les fonctionnalités : \code{appel} (un appel avec sa trace),
+\code{modele chercher} (recherche multicritère), \code{journal}, \code{usage}, \code{budget},
+\code{classement}, \code{trafic} (tableau de bord en direct), \code{consolider} et \code{reconcilier}.
+Onze scénarios d'intégration (\code{./aiguilleur scenario S1} à \code{S11}) font intervenir les deux bases :
+premier appel puis cache (S1, S2), quota dépassé (S3), huit appels simultanés sur la fin d'un budget
+(S4), session de 36 appels d'agents (S5), changement de tarif (S6), révocation d'une clé en cours
+d'utilisation (S7), panne et suspension d'un fournisseur (S8), arrêt brutal de la passerelle (S9),
+Redis redémarré à vide (S10) et effacement des données d'une application (S11).
+
+\begin{figure}[H]
+\centering
+\capture{0.64\textwidth}{0 94 0 96}{04_scenarios/001_scenario-s1_p1.png}
+\caption{Scénario S1 : trace d'un premier appel. Une seule lecture Cassandra (la clé et son
+application), puis tous les contrôles dans Redis ; Cassandra reçoit l'intention puis le journal, et le
+solde Redis se fait en une transaction. À l'appel suivant, le profil vient du cache.}
+\label{fig:s1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\capture{0.66\textwidth}{0 1144 0 0}{04_scenarios/004_scenario-s9_p1.png}
+\caption{Scénario S9 (début) : arrêt juste après la réservation, puis juste après l'intention. Dans le
+premier cas Cassandra n'a rien et la réservation est libérée ; dans le second l'issue est inconnue et
+l'appel est consigné \og interrompu \fg{} au coût réservé. Les trois autres points d'arrêt suivent.}
+\label{fig:s9}
+\end{figure}
+
+% ------------------------------------------------------------------ 9
+\section{Interface web}
+
+\code{./aiguilleur interface} démarre une application Streamlit et l'ouvre dans le navigateur
+(\code{http://127.0.0.1:8501}). Je l'ai faite pour montrer le fonctionnement sans passer par le
+terminal : chaque écran appelle les mêmes fonctions du paquet que la ligne de commande et ne contient
+aucune règle métier.
+
+La console d'appel envoie un appel et affiche sa trace (figure~\ref{fig:console}) : chaque commande
+Redis et chaque requête CQL dans l'ordre, avec sa durée, puis ce que contient chaque base pour cet
+appel. On y voit le protocole de la section~\ref{sec:coherence} se dérouler. Le trafic en direct fait
+appeler la passerelle par des applications simulées et se rafraîchit toutes les deux secondes en ne
+lisant que Redis ; on peut y mettre un fournisseur en panne pendant le trafic (figure~\ref{fig:ecrans},
+à gauche). L'historique lit Cassandra dans trois onglets (par application et jour, par modèle et
+statut, par équipe et mois) et affiche chaque fois la requête CQL utilisée (figure~\ref{fig:ecrans}, à
+droite). Le catalogue fait la recherche multicritère par intersection d'index Redis et montre les
+classements des sept derniers jours, obtenus par \code{ZUNIONSTORE} des classements de chaque jour.
+Le laboratoire rejoue à la demande l'arrêt de la passerelle (S9) et les appels simultanés sur un
+budget (S4, figure~\ref{fig:interface}). Les captures de tous les écrans sont dans
+\code{captures/08\_interface/}.
+
+\begin{figure}[!htb]
+\centering
+\capture{0.86\textwidth}{565 725 110 1240}{08_interface/003_console-appel-servi-par-un-fournisseur.png}
+\caption{Console d'appel : trace d'un appel servi par aquilon-petit. Le profil de la clé est déjà en
+cache, si bien que Cassandra n'est touchée qu'à l'intention (ligne 8) et au journal (ligne 12) ; tout le
+reste se passe dans Redis, jusqu'au solde en un seul \code{MULTI} (ligne 13).}
+\label{fig:console}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\begin{minipage}[t]{0.495\textwidth}\vspace{0pt}\centering
+\capture{\linewidth}{565 268 115 160}{08_interface/005_trafic-en-direct-panne-d-aquilon-pendant-le-trafic.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.495\textwidth}\vspace{0pt}\centering
+\capture{\linewidth}{560 1050 115 150}{08_interface/008_historique-couts-d-une-equipe-sur-le-mois.png}
+\end{minipage}
+\caption{À gauche, le trafic en direct pendant une panne simulée d'aquilon : compteurs du jour (HASH),
+derniers appels (LIST), échecs et suspension des fournisseurs, sessions actives (ZSET). À droite, la
+dépense d'une équipe sur le mois, lue dans une seule partition de \code{usage\_par\_equipe\_mois}.}
+\label{fig:ecrans}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\capture{0.72\textwidth}{540 252 90 315}{08_interface/012_laboratoire-appels-simultanes-sur-un-budget.png}
+\caption{Laboratoire : huit appels simultanés sur un reliquat qui en couvre deux. Six sont refusés,
+dont deux après un second passage par \code{WATCH}\ldots\code{EXEC} ; le budget engagé dans
+Redis égale la dépense consignée dans Cassandra et reste sous le plafond.}
+\label{fig:interface}
+\end{figure}
+
+% ------------------------------------------------------------------ 10
+\section{Expérimentations}
+
+Les six expériences tournent sur un banc à part (keyspaces \code{aiguilleur\_exp\_*}, base Redis 14) avec
+un jeu généré par graine. Chaque durée est la médiane d'au moins 30 mesures, après quelques exécutions
+d'échauffement ; le 95\textsuperscript{e} centile est dans les CSV de \code{resultats/}. Tout est sur
+une machine (un nœud Cassandra, Redis en local), donc les allers-retours ne coûtent presque rien :
+les écarts mesurés sont des minorants de ce qu'on aurait sur un réseau. Le détail (protocole, tableaux,
+limites) est dans le notebook 04.
+
+\begin{table}[!htb]
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.1cm}Lp{4.4cm}@{}}
+\toprule
+Expérience & Résultat principal & Conséquence pour le projet \\
+\midrule
+E1 cache &
+Profil lu en 0,05~ms dans Redis contre 0,62~ms dans Cassandra (deux \code{SELECT}) ; un échec du cache
+coûte 1,08~ms, donc le cache n'est rentable qu'au-delà d'environ 44~\% de succès. Avec 90~\% de questions
+répétées, le coût facturé passe de 0,148~€ à 0,017~€ pour 300 appels. &
+Profil en cache 300 s, surtout pour épargner à Cassandra les lectures de contrôle : le gain en latence
+est faible devant celle du modèle. \\
+E2 expiration &
+Quota de 20 par fenêtre fixe de 2 s : 40 appels acceptés en 0,6 s autour d'un changement de fenêtre ; la
+fenêtre glissante (ZSET) respecte le quota mais garde un membre par appel. Avec une durée de vie, le
+nombre de clés plafonne à débit × durée. Redis expire à la milliseconde, Cassandra à la seconde près. &
+Fenêtre fixe pour le quota (dépassement borné à 2×) ; échéances courtes dans Redis seulement. \\
+E3 index &
+\og Les 10 modèles les moins chers sachant coder \fg{} : sans index, 0,68~ms à 24 modèles et 211~ms à
+10\,000 ; par intersection d'index, 0,13 puis 1,3~ms ; par l'index combiné, 0,06 à 0,07~ms quelle que
+soit la taille. Mettre à jour un modèle et ses index coûte 3,6 fois une écriture simple. &
+Index tenus par une seule fonction ; à 24 modèles ils ne font gagner que 0,6~ms, ils se
+justifient par le chemin critique et la croissance. \\
+E4 concurrence &
+Budget de 100 réservations : sans protection, jusqu'à 20 réservations de trop avec 32 clients.
+\code{WATCH} ne dépasse jamais mais rejoue 10 transactions par réservation à 32 clients ; le verrou
+\code{SET NX EX} est le plus lent ; \og incrémenter puis corriger \fg{} est le plus rapide mais refuse à
+tort quand les montants diffèrent. Un solde interrompu en commandes séparées laisse des totaux faux ;
+dans \code{MULTI}, il ne laisse rien et la reprise est exacte. &
+Réservation sous \code{WATCH}, solde dans un \code{MULTI} ; verrou réservé à la réconciliation. \\
+E5 cohérence &
+Arrêt à chacun des 5 points du traitement (30 appels chacun) : l'écart Redis $-$ Cassandra est toujours
+égal aux réservations en suspens, et la réconciliation le ramène à 0. Si l'issue est inconnue, la
+dépense est surestimée (au plus le coût réservé). Clé révoquée sans effacement du cache : acceptée
+pendant exactement la durée de vie restante du profil. &
+L'ordre des écritures et le marqueur suffisent ; durée de vie du profil = délai maximal d'une
+révocation mal propagée. \\
+E6 modélisation &
+\og Erreurs d'un modèle un jour donné \fg{} sur 1\,156 à 179\,869 appels : table dédiée 0,3 à 0,4~ms
+quelle que soit la taille ; index secondaire sans partition 0,4 à 7,6~ms ; \code{ALLOW FILTERING} sur le jour
+0,5 à 8,4~ms (seules les partitions du jour sont lues) ; sur le modèle seul 1,2 à 149~ms (toute la table est
+lue). La facture d'un mois : 34~ms par le journal, 0,7~ms par la table d'usage. &
+Une table par besoin fréquent ; jamais \code{ALLOW FILTERING} en production. \\
+\bottomrule
+\end{tabularx}
+\caption{Synthèse des expériences (valeurs médianes).}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.49\textwidth]{e3_recherche_selon_taille.png}\hfill
+\includegraphics[width=0.49\textwidth]{e6_erreurs_d_un_modele.png}
+\caption{À gauche, E3 : recherche selon la taille du catalogue (échelles logarithmiques). À droite,
+E6 : cinq façons de lire les erreurs d'un modèle, pour trois tailles de journal.}
+\end{figure}
+
+Deux résultats m'ont surpris. Le découpage du journal par jour n'accélère aucune lecture courante
+(lire les 20 derniers appels prend le même temps avec ou sans le jour dans la clé) ; il sert à borner
+la taille des partitions (au plus 692 lignes par partition sur le grand jeu, contre 31\,299 et sans
+limite pour la variante sans le jour). Et \code{WATCH} n'est pas la façon la plus rapide de protéger un
+compteur ; je le garde parce que sa décision est exacte et que la contention réelle sur un même budget
+est faible.
+
+% ------------------------------------------------------------------ 11
+\section{Étude d'architecture distribuée}
+
+Le projet tourne sur un nœud de chaque base. Pour voir ce que deviendraient ses choix en production,
+j'ai monté dans des conteneurs jetables une grappe Cassandra de trois nœuds, des réplicas Redis avec
+trois Sentinels, et un Redis Cluster de trois primaires (\code{./aiguilleur etude D1} à \code{D5}).
+
+Dans la grappe Cassandra, avec 16 tokens par nœud, chacun est responsable de 32 à 36~\% de l'anneau. Le
+placement que je calcule en parcourant l'anneau (règle du cours) est celui du pilote pour les 56
+partitions du journal. La répartition des appels dépend de la clé de partition : avec \code{(modele\_id, jour)} (78 partitions sur le petit jeu),
+chaque nœud reçoit une part des appels proche de sa part d'anneau (5 points d'écart au plus) ; avec
+\code{(app\_id, jour)} (56 partitions), l'écart monte à 7 points ; avec \code{app\_id} seul
+(16 partitions), un nœud reçoit la moitié des appels pour 36~\% de l'anneau.
+Avec 3 réplicas, \code{QUORUM} demande 2 réponses : il fonctionne avec un nœud arrêté et refuse avec
+deux, alors que \code{ONE} fonctionne encore. La passerelle réglée en \code{QUORUM} a servi 20 appels
+sur 20 avec deux nœuds ; avec un seul, les appels s'arrêtent à l'intention et la réconciliation libère
+leurs réservations quand la grappe revient. J'ai aussi reproduit le cas que la règle
+$W + R > RF$ interdit : une révocation écrite en \code{ONE} pendant qu'un nœud est arrêté, puis relue en
+\code{ONE} sur ce nœud seul, rend la clé encore « active » ; en \code{QUORUM} la lecture est refusée, et
+une fois la grappe revenue elle rend « revoquee ». Pour le projet, je retiendrais \code{LOCAL\_QUORUM}
+en lecture et en écriture avec 3 réplicas par datacenter.
+
+\begin{figure}[H]
+\centering
+\capture{0.62\textwidth}{0 0 0 0}{06_etude/002_redis-cluster-une-transaction-du-projet.png}
+\caption{Dans un Redis Cluster, la réservation du budget (deux clés sur deux slots) est refusée
+(\code{MOVED} puis \code{EXECABORT}) ; avec une étiquette de hachage \code{\{recherche\}}, les deux clés
+partagent un slot et la transaction passe.}
+\label{fig:cluster}
+\end{figure}
+
+Côté Redis, 3\,000 écritures à la suite coûtent 0,03~ms chacune sans persistance ou avec AOF
+\code{everysec}, et 1,3~ms avec \code{always}. Après un \code{SIGKILL}, tout est perdu sans
+persistance, ce qui suit le dernier \code{BGSAVE} est perdu en RDB, rien n'est perdu en AOF (un arrêt du
+processus ne suffit pas à montrer la seconde de perte possible d'\code{everysec}, il faudrait couper la
+machine). Réplication : une lecture faite sur un réplica juste après une écriture a rendu l'ancienne
+valeur dans les 2\,000 essais ; avec \code{WAIT 1}, 0,3~\% (le réplica
+lu n'est pas forcément celui qui a acquitté), avec \code{WAIT 2}, jamais. Bascule Sentinel : de 3,5 à
+6,1~s sans écriture possible selon l'essai, et 5 écritures acquittées perdues quand les réplicas étaient coupés du primaire (seul
+\code{WAIT} le signalait). Sans quorum de Sentinels, aucune bascule. Redis Cluster
+(figure~\ref{fig:cluster}) : avec le nommage actuel, 5 des 6 opérations multi-clés du projet sont
+refusées. Il faudrait regrouper les clés d'une équipe sous une étiquette \code{\{équipe\}} et celles du
+catalogue sous \code{\{catalogue\}}, et séparer le solde en deux transactions (budget, puis
+statistiques), ce qui est acceptable puisque les statistiques se reconstruisent depuis Cassandra.
+
+% ------------------------------------------------------------------ 12
+\section{Conclusion}
+
+Redis répond aux contrôles de chaque appel en moins d'une milliseconde et n'est jamais la seule copie
+d'une donnée ; Cassandra garde tout ce qui doit durer, dans des tables taillées pour chaque lecture.
+Comme un appel écrit dans les deux bases sans transaction commune, ce sont l'ordre des écritures, le
+marqueur d'appel en cours et la réconciliation qui rendent tout arrêt réparable, au prix d'une dépense
+parfois surestimée. Plusieurs choix ne se justifient pas par la vitesse : les index Redis ne font gagner
+que 0,6~ms à 24 modèles mais restent rapides quand le catalogue grandit, le découpage par
+jour borne la taille des partitions, et \code{WATCH} est plus lent qu'« incrémenter puis corriger »
+mais ne refuse jamais à tort. En production, il faudrait 3 réplicas par datacenter en
+\code{LOCAL\_QUORUM}, Redis répliqué avec Sentinel, et un nommage des clés compatible avec Redis
+Cluster.
+
+\end{document}

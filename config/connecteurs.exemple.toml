@@ -1,0 +1,129 @@
+# Fournisseurs réels branchés sur Aiguilleur : modèle de fichier.
+#
+# 1. Copier ce fichier en config/connecteurs.toml (non versionné) et renseigner les tarifs, en euros
+#    par million de tokens, d'après la grille publique de chaque fournisseur. Sans tarif, la
+#    passerelle ne peut pas réserver le budget : l'inscription refuse le modèle.
+# 2. Inscrire les modèles au catalogue et les autoriser pour une application :
+#       ./aiguilleur connecteurs inscrire --fichier config/connecteurs.toml --app assistant-support
+# 3. Activer les connecteurs et donner les clés (dans .env, jamais dans ce fichier) :
+#       AIGUILLEUR_CONNECTEURS=config/connecteurs.toml
+#       AIGUILLEUR_CLE_OPENAI=…
+#
+# Un fournisseur sans clé reste inscrit : ses appels échouent (« clé absente ») et la passerelle passe
+# au modèle de secours. Les modèles cités sont ceux qu'utilise Hémicycle 12.
+#
+# Champs facultatifs d'un fournisseur : delai (secondes, 60 par défaut), champ_sortie (max_tokens par
+# défaut), envoyer_temperature (true par défaut).
+#
+# Champs d'un modèle : id (identifiant du catalogue), nom_api (nom chez le fournisseur, par défaut
+# l'id), taches, prix_entree, prix_sortie, et facultativement fenetre_contexte, sortie_max,
+# qualite (indice de 0 à 100 propre au catalogue), secours (modèles de repli, dans l'ordre).
+
+[[fournisseur]]
+id = "openai"
+nom = "OpenAI"
+protocole = "openai"
+adresse = "https://api.openai.com/v1"
+variable_cle = "AIGUILLEUR_CLE_OPENAI"
+region = "États-Unis"
+site = "https://platform.openai.com"
+champ_sortie = "max_completion_tokens"   # les modèles GPT-5 refusent max_tokens
+envoyer_temperature = false              # et n'acceptent que la température par défaut
+
+  [[fournisseur.modele]]
+  id = "gpt-5-mini"
+  taches = ["dialogue", "resume", "extraction", "code", "raisonnement"]
+  prix_entree = ""
+  prix_sortie = ""
+
+[[fournisseur]]
+id = "anthropic"
+nom = "Anthropic"
+protocole = "anthropic"
+adresse = "https://api.anthropic.com/v1"
+variable_cle = "AIGUILLEUR_CLE_ANTHROPIC"
+region = "États-Unis"
+site = "https://console.anthropic.com"
+
+  [[fournisseur.modele]]
+  id = "claude-haiku-4-5"
+  taches = ["dialogue", "resume", "extraction", "code", "raisonnement"]
+  secours = ["gpt-5-mini"]
+  prix_entree = ""
+  prix_sortie = ""
+
+[[fournisseur]]
+id = "mistral"
+nom = "Mistral AI"
+protocole = "openai"
+adresse = "https://api.mistral.ai/v1"
+variable_cle = "AIGUILLEUR_CLE_MISTRAL"
+region = "France"
+site = "https://console.mistral.ai"
+
+  [[fournisseur.modele]]
+  id = "mistral-large-latest"
+  taches = ["dialogue", "resume", "extraction", "traduction", "raisonnement"]
+  prix_entree = ""
+  prix_sortie = ""
+
+[[fournisseur]]
+id = "gemini"
+nom = "Google Gemini"
+protocole = "openai"
+adresse = "https://generativelanguage.googleapis.com/v1beta/openai"
+variable_cle = "AIGUILLEUR_CLE_GEMINI"
+region = "États-Unis"
+site = "https://aistudio.google.com"
+
+  [[fournisseur.modele]]
+  id = "gemini-2.5-flash"
+  taches = ["dialogue", "resume", "extraction", "vision"]
+  prix_entree = ""
+  prix_sortie = ""
+
+[[fournisseur]]
+id = "deepseek"
+nom = "DeepSeek"
+protocole = "openai"
+adresse = "https://api.deepseek.com/v1"
+variable_cle = "AIGUILLEUR_CLE_DEEPSEEK"
+region = "Chine"
+site = "https://platform.deepseek.com"
+
+  [[fournisseur.modele]]
+  id = "deepseek-chat"
+  taches = ["dialogue", "code", "raisonnement"]
+  prix_entree = ""
+  prix_sortie = ""
+
+[[fournisseur]]
+id = "groq"
+nom = "Groq"
+protocole = "openai"
+adresse = "https://api.groq.com/openai/v1"
+variable_cle = "AIGUILLEUR_CLE_GROQ"
+region = "États-Unis"
+site = "https://console.groq.com"
+
+  [[fournisseur.modele]]
+  id = "llama-3.3-70b-versatile"
+  taches = ["dialogue", "resume"]
+  prix_entree = ""
+  prix_sortie = ""
+
+[[fournisseur]]
+id = "openrouter"
+nom = "OpenRouter"
+protocole = "openai"
+adresse = "https://openrouter.ai/api/v1"
+variable_cle = "AIGUILLEUR_CLE_OPENROUTER"
+region = "États-Unis"
+site = "https://openrouter.ai"
+
+  [[fournisseur.modele]]
+  id = "qwen3-235b"
+  nom_api = "qwen/qwen3-235b-a22b-2507"
+  taches = ["dialogue", "raisonnement", "resume"]
+  prix_entree = ""
+  prix_sortie = ""

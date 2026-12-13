@@ -1,0 +1,5 @@
+duree_de_vie_s,cles,lectures_cassandra_en_16_s_mediane,lectures_du_profil_en_16_s_mediane,fenetre_min_s,fenetre_mediane_s,fenetre_max_s,appels_acceptes_apres_revocation_mediane,revocation_complete_appels_acceptes
+1,5,16,312,1.03,1.05,1.05,12,0
+2,5,8,312,2.01,2.03,2.04,28,0
+4,5,4,312,4.04,4.06,4.07,60,0
+8,5,2,312,8.0,8.0,8.07,122,0

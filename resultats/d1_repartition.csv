@@ -1,0 +1,5 @@
+cle_de_partition,table,partitions,part_A_pct,part_B_pct,part_C_pct,ecart_max_points
+"(app_id, jour)",appels_par_application_jour,56,27.2,38.2,34.6,6.6
+"(modele_id, jour)",appels_par_modele_jour,78,23.5,36.1,40.4,4.7
+(app_id),variante sans le jour (E6),16,26.2,24.1,49.7,13.9
+"(equipe_id, mois)",usage_par_equipe_mois,5,60.3,0.0,39.7,27.6

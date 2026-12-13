@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Lanceur de la ligne de commande d'Aiguilleur : ./aiguilleur <commande> [options]
+ici="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ ! -x "$ici/.venv/bin/python" ]; then
+    echo "Environnement absent. Créez-le avec :" >&2
+    echo "  python3 -m venv .venv && .venv/bin/pip install -r requirements.txt" >&2
+    exit 1
+fi
+export PYTHONPATH="$ici/src${PYTHONPATH:+:$PYTHONPATH}"
+exec "$ici/.venv/bin/python" -m aiguilleur "$@"

@@ -1,0 +1,4 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ node outils/capture_web.mjs --scenario scripts/ses
+sions/traces.json --groupe 10_traces
+capture : captures/10_traces/008_traces-d-agents-arbre-et-chronologie-d-une-executi.png
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

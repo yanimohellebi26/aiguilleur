@@ -1,0 +1,43 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur etat
+
+== État des deux bases ==
+
+-- Connexions
+  Cassandra        127.0.0.1:9042 · version 5.0.9 · cluster « Test Cluster » · datacenter1/rack1
+    partitionneur  Murmur3Partitioner
+    keyspace       aiguilleur · réplication SimpleStrategy · replication_factor = 1
+  Redis            127.0.0.1:6380 · base 0 · version 8.0.0 · préfixe des clés « aiguilleur »
+
+-- Cassandra : tables du keyspace
+  table                          clé de partition  colonnes de clustering                colonnes
+  ─────────────────────────────  ────────────────  ────────────────────────────────────  ────────
+  appels_par_application_jour    app_id, jour      appel_id DESC                               10
+  appels_par_id                  appel_id          —                                           21
+  appels_par_modele_jour         modele_id, jour   statut ASC, appel_id DESC                   10
+  appels_par_session             session_id        appel_id ASC                                10
+  applications                   app_id            —                                           11
+  applications_par_equipe        equipe_id         app_id ASC                                   5
+  cles_api                       empreinte         —                                            7
+  equipes                        equipe_id         —                                            5
+  fournisseurs                   fournisseur_id    —                                            5
+  modeles                        modele_id         —                                           12
+  modeles_par_fournisseur        fournisseur_id    modele_id ASC                                6
+  sessions_par_application_jour  app_id, jour      session_id DESC                              8
+  usage_par_equipe_mois          equipe_id, mois   jour DESC, app_id ASC, modele_id ASC        12
+  Index secondaire : appels_application_statut sur la table appels_par_application_jour.
+
+-- Redis : clés du projet, par famille
+  famille de clés                         type  clés
+  ──────────────────────────────────────  ────  ────
+  aiguilleur:budget:<…>                   hash     5
+  aiguilleur:classement:apps:<…>          zset     7
+  aiguilleur:classement:modeles:<…>       zset    21
+  aiguilleur:idx:modeles:actifs:<…>       zset     7
+  aiguilleur:idx:modeles:contexte         zset     1
+  aiguilleur:idx:modeles:fournisseur:<…>  set      6
+  aiguilleur:idx:modeles:prix             zset     1
+  aiguilleur:idx:modeles:qualite          zset     1
+  aiguilleur:idx:modeles:statut:<…>       set      2
+  aiguilleur:idx:modeles:tache:<…>        set      7
+  aiguilleur:modele:<…>                   hash    24
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

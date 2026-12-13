@@ -1,0 +1,21 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur agent --graine 4
+
+== Trace de l'exécution 1b84f6d0-f703-11f1-b36d-28d043033281 ==
+  agent  agent-support                                        870 ms  orchestrateur
+  etape  ├─ comprendre la demande                              60 ms  orchestrateur
+  llm    │  └─ ceres-flash                                     57 ms  60 tokens · 0,000047 €
+  etape  ├─ chercher dans la documentation                    169 ms  chercheur
+  outil  │  ├─ recherche_documentaire                          36 ms
+  llm    │  └─ ceres-flash                                    124 ms  117 tokens · 0,000114 €
+  etape  ├─ consulter le compte                               439 ms  chercheur
+  outil  │  ├─ lire_compte                                    200 ms  échec : délai dépassé (200 ms)
+  outil  │  ├─ lire_compte                                    200 ms  échec : délai dépassé (200 ms)
+  outil  │  └─ lire_compte                                     24 ms
+  etape  ├─ rédiger la réponse                                 57 ms  redacteur
+  llm    │  └─ aquilon-moyen                                   54 ms  80 tokens · 0,000097 €
+  etape  └─ contrôler la réponse                              135 ms  relecteur
+  outil     ├─ controle_qualite                                11 ms
+  llm       └─ aquilon-moyen                                  118 ms  199 tokens · 0,000242 €
+
+  15 spans · 4 appels de modèle · 5 d'outils · 2 échecs · 456 tokens · 0,000500 € · 870 ms
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

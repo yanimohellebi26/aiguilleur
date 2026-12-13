@@ -1,0 +1,34 @@
+# Aiguilleur — services de données en local.
+#
+#   docker compose up -d redis                      Redis dédié au projet (toujours nécessaire)
+#   docker compose --profile cassandra up -d        + un nœud Cassandra, si aucun Cassandra local ne tourne
+#
+# Aucun mot de passe : les deux services n'écoutent que sur 127.0.0.1.
+
+services:
+  redis:
+    image: redis:8.0.0            # même image que le TP CampusMatch
+    container_name: aiguilleur-redis
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    ports:
+      - "127.0.0.1:6380:6379"     # 6380 côté hôte : ne gêne pas un Redis déjà présent sur 6379
+    volumes:
+      - aiguilleur-redis-donnees:/data
+    restart: unless-stopped
+
+  cassandra:
+    profiles: ["cassandra"]
+    image: cassandra:5.0
+    container_name: aiguilleur-cassandra
+    environment:
+      CASSANDRA_CLUSTER_NAME: aiguilleur
+      MAX_HEAP_SIZE: 1G
+      HEAP_NEWSIZE: 200M
+    ports:
+      - "127.0.0.1:9042:9042"
+    volumes:
+      - aiguilleur-cassandra-donnees:/var/lib/cassandra
+
+volumes:
+  aiguilleur-redis-donnees:
+  aiguilleur-cassandra-donnees:

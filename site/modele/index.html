@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aiguilleur</title>
+<meta name="description" content="Aiguilleur : une passerelle entre des applications et des fournisseurs de modèles de langage, construite sur Cassandra et Redis. Relecture d'une exécution réelle.">
+<link rel="icon" href="aiguille.svg" type="image/svg+xml">
+<link rel="preload" href="polices/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v={{VERSION}}">
+</head>
+<body>
+<div class="cadre">
+  <aside class="poste">
+    <a class="marque" href="#accueil"><img src="aiguille.svg" alt=""><div><strong>Aiguilleur</strong><span>passerelle LLM sur Cassandra et Redis</span></div></a>
+    <nav aria-label="Écrans">
+      <h2>Passerelle</h2>
+      <ul><li><a href="#accueil">Vue d'ensemble</a></li><li><a href="#console">Console d'appel</a></li><li><a href="#laboratoire">Laboratoire</a></li></ul>
+      <h2>Exploitation</h2>
+      <ul><li><a href="#trafic">Trafic en direct</a></li><li><a href="#historique">Historique et coûts</a></li><li><a href="#catalogue">Catalogue et classements</a></li></ul>
+      <h2>Agents et charge</h2>
+      <ul><li><a href="#traces">Traces d'agents</a></li><li><a href="#charge">Essais de charge</a></li></ul>
+    </nav>
+    <footer>
+      <p>Enregistré le {{ENREGISTRE_LE}}.</p>
+      <p>Cassandra 5.0 et Redis sur un portable ; fournisseurs de modèles simulés.</p>
+    </footer>
+  </aside>
+  <main>
+    <p class="bandeau"><strong>Relecture.</strong> Ces écrans rejouent une exécution locale enregistrée le {{ENREGISTRE_LE}} : de vrais appels traités par la passerelle, avec leurs traces et leurs durées mesurées. Rien n'est recalculé en ligne ; l'application complète se lance en local avec Cassandra et Redis.</p>
+
+    <section class="ecran" id="accueil"><h1>Aiguilleur</h1>
+      <p class="chapeau">Une passerelle entre les applications d'une entreprise et les fournisseurs de modèles de langage. Pour chaque appel, elle vérifie la clé, applique le quota et le budget de l'équipe, choisit le modèle, ressert une réponse déjà calculée quand elle le peut, puis consigne l'appel. Redis porte ce qui est lu à chaque appel ; Cassandra garde la référence et le journal.</p>
+      <div class="contenu"></div></section>
+
+    <section class="ecran" id="console"><h1>Console d'appel</h1>
+      <p class="chapeau">Des requêtes envoyées au nom d'une application. Le panneau montre la voie suivie dans la passerelle ; la trace détaille chaque opération sur Redis, Cassandra ou le fournisseur, avec sa durée.</p>
+      <div class="contenu"></div></section>
+
+    <section class="ecran" id="laboratoire"><h1>Laboratoire</h1>
+      <p class="chapeau">Deux incidents qui touchent les deux bases à la fois. On arrête la passerelle entre deux écritures et on regarde ce qui reste dans chaque base avant de réparer ; puis on envoie des appels simultanés sur un budget presque épuisé.</p>
+      <div class="contenu"></div></section>
+
+    <section class="ecran" id="trafic"><h1>Trafic en direct</h1>
+      <p class="chapeau">Des applications simulées appellent la passerelle en même temps, et un fournisseur tombe en panne en cours de route. L'écran ne lit que Redis : compteurs du jour, derniers appels, état des fournisseurs.</p>
+      <div class="contenu"></div></section>
+
+    <section class="ecran" id="historique"><h1>Historique et coûts</h1>
+      <p class="chapeau">Le journal des appels, lu dans Cassandra. Chaque question a sa table, et chaque requête ne lit qu'une partition : les appels d'une application un jour donné, la consommation d'une équipe sur un mois, les erreurs d'un modèle.</p>
+      <div class="contenu"></div></section>
+
+    <section class="ecran" id="catalogue"><h1>Catalogue et classements</h1>
+      <p class="chapeau">La recherche de modèles croise des index Redis (ensembles par tâche, ensembles triés par prix, contexte et qualité). Les classements additionnent les classements quotidiens sur plusieurs jours.</p>
+      <div class="contenu"></div></section>
+
+    <section class="ecran" id="traces"><h1>Traces d'agents</h1>
+      <p class="chapeau">Une exécution d'agent est une session : ses étapes, ses appels de modèle (passés par la passerelle) et ses appels d'outils forment un arbre. Les spans terminés sont dans Cassandra, une partition par session ; ceux en cours sont dans Redis.</p>
+      <div class="contenu"></div></section>
+
+    <section class="ecran" id="charge"><h1>Essais de charge</h1>
+      <p class="chapeau">L'API mesurée de bout en bout : des clients HTTP en boucle fermée, chacun avec sa connexion et sa clé, contre 1 puis 4 processus du serveur. Les modèles simulés répondent sans attendre : le temps mesuré est celui de HTTP, de la passerelle et des deux bases.</p>
+      <div class="contenu"></div></section>
+  </main>
+</div>
+<script src="donnees.js?v={{VERSION}}"></script>
+<script src="app.js?v={{VERSION}}"></script>
+</body>
+</html>

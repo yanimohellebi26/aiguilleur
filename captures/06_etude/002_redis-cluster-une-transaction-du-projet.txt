@@ -1,0 +1,27 @@
+127.0.0.1:6379> CLUSTER KEYSLOT aiguilleur:budget:recherche:2026-12
+(integer) 15310
+127.0.0.1:6379> CLUSTER KEYSLOT aiguilleur:appels:en_cours
+(integer) 10415
+127.0.0.1:6379> MULTI
+OK
+127.0.0.1:6379(TX)> HINCRBY aiguilleur:budget:recherche:2026-12 engage 16980
+QUEUED
+127.0.0.1:6379(TX)> ZADD aiguilleur:appels:en_cours 1 a1b2|recherche|2026-12|16980
+(error) MOVED 10415 172.30.57.52:6379
+127.0.0.1:6379(TX)> EXEC
+(error) EXECABORT Transaction discarded because of previous errors.
+127.0.0.1:6379> CLUSTER KEYSLOT aiguilleur:{recherche}:budget:2026-12
+(integer) 14421
+127.0.0.1:6379> CLUSTER KEYSLOT aiguilleur:{recherche}:appels:en_cours
+(integer) 14421
+127.0.0.1:6379> MULTI
+OK
+127.0.0.1:6379(TX)> HINCRBY aiguilleur:{recherche}:budget:2026-12 engage 16980
+QUEUED
+127.0.0.1:6379(TX)> ZADD aiguilleur:{recherche}:appels:en_cours 1 a1b2|recherche|2026-12|16980
+QUEUED
+127.0.0.1:6379(TX)> EXEC
+1) (integer) 16980
+2) (integer) 1
+127.0.0.1:6379> exit
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

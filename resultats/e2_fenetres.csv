@@ -1,0 +1,11 @@
+repetition,strategie,quota,fenetre_s,acceptes_avant_le_changement,acceptes_apres_le_changement,acceptes_au_total,maximum_sur_un_intervalle_de_la_duree_de_la_fenetre
+1,fenêtre fixe,20,2,20,20,40,40
+1,fenêtre glissante,20,2,20,0,20,20
+2,fenêtre fixe,20,2,20,20,40,40
+2,fenêtre glissante,20,2,20,0,20,20
+3,fenêtre fixe,20,2,20,20,40,40
+3,fenêtre glissante,20,2,20,0,20,20
+4,fenêtre fixe,20,2,20,20,40,40
+4,fenêtre glissante,20,2,20,0,20,20
+5,fenêtre fixe,20,2,20,20,40,40
+5,fenêtre glissante,20,2,20,0,20,20

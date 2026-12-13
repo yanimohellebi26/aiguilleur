@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-13 16:49 UTC",
+  "processeur": "AMD Ryzen 7 7840HS w/ Radeon 780M Graphics",
+  "coeurs_logiques": 16,
+  "systeme": "Linux 7.0.0-43-generic",
+  "python": "3.13.2",
+  "uvicorn": "0.56.0",
+  "starlette": "1.10.0",
+  "redis_py": "7.4.1"
+}

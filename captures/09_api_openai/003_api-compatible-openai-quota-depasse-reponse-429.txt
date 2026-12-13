@@ -1,0 +1,19 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ CLE=$(./aiguilleur cle --app prototype-vocal)
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ B='{"model": "aquilon-petit", "max_tokens": 20, "m
+essages": [{"role": "user", "content": "Un mot pour dire bonjour"}]}'
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ for i in $(seq 35); do curl -s -o /dev/null -w '%{
+http_code}\n' localhost:8400/v1/chat/completions -H "Authorization: Bearer $CLE" -H "Content-Type: application/json" -d
+"$B"; done | sort | uniq -c
+     30 200
+      5 429
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ curl -si localhost:8400/v1/chat/completions -H "Au
+thorization: Bearer $CLE" -H "Content-Type: application/json" -d "$B" | grep -iE '^(HTTP|retry-after|x-aiguilleur)|error
+'
+HTTP/1.1 429 Too Many Requests
+x-aiguilleur-verdict: refuse
+retry-after: 13
+{"error":{"message":"quota d'appels par minute atteint pour cette clé","type":"rate_limit_error","code":"rate_limit_exce
+eded","param":null},"aiguilleur":{"motif":"quota_depasse"}}
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$
+exit
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

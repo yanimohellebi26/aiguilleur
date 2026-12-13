@@ -1,0 +1,5 @@
+configuration,reglage,acquittees,a_l_instantane,duree_instantane_ms,relues,perdues,redemarrage_s
+aucune persistance,"save """" · appendonly no",61822,,,0,61822,1.88
+RDB (BGSAVE),"save """" · appendonly no · BGSAVE",62848,31389,98.93361099966569,31389,31459,1.44
+"AOF, fsync par seconde",appendonly yes · appendfsync everysec,50370,,,50370,0,0.76
+"AOF, fsync par écriture",appendonly yes · appendfsync always,1503,,,1503,0,1.87

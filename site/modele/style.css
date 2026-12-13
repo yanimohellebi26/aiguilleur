@@ -1,0 +1,162 @@
+/* Aiguilleur, site de relecture. Même identité que l'interface Streamlit : page claire, poste
+   d'aiguillage vert-de-gris pour la navigation et les panneaux, une seule voie allumée en jaune. */
+
+@font-face { font-family: "Overpass"; src: url("polices/overpass-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Overpass Mono"; src: url("polices/overpass-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700; font-display: swap; }
+
+:root {
+  --page: #f4f6f5; --page-2: #e6ebe8; --carte: #ffffff; --encre: #1c2621; --encre-2: #5b6660; --encre-3: #7d8882;
+  --filet: #d3dad6; --filet-2: #e4e9e6; --primaire: #23624b;
+  --poste: #26332c; --poste-2: #33423a; --poste-filet: #3d4d44; --poste-texte: #e3eae5; --poste-texte-2: #a9b5ae;
+  --voie: #f2b705;
+  --ok: #1e8e5a; --cache: #257de0; --refus: #c77700; --erreur: #c8352e;
+  --redis: #f47230; --cassandra: #257de0; --fournisseur: #00b894;
+  --mono: "Overpass Mono", ui-monospace, monospace;
+  --rayon: 5px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--encre); font: 16px/1.55 "Overpass", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; }
+a { color: var(--primaire); }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+code { background: var(--page-2); padding: 0.05em 0.35em; border-radius: 3px; }
+:focus-visible { outline: 2px solid var(--voie); outline-offset: 2px; }
+
+/* --- cadre ------------------------------------------------------------------------------------- */
+.cadre { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
+.cadre > * { min-width: 0; }
+.grille-2 > *, .grille-console > * { min-width: 0; }
+.poste { background: var(--poste); color: var(--poste-texte); padding: 28px 22px; position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; gap: 26px; overflow-y: auto; }
+.marque { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.marque img { width: 34px; height: 34px; }
+.marque strong { font-size: 1.32rem; font-weight: 700; letter-spacing: 0.01em; }
+.marque span { display: block; font-size: 0.8rem; color: var(--poste-texte-2); line-height: 1.3; }
+nav h2 { font-size: 0.86rem; font-weight: 600; color: var(--poste-texte-2); margin: 0 0 6px; }
+nav ul { list-style: none; margin: 0 0 18px; padding: 0; }
+nav a { display: block; padding: 6px 10px; border-radius: var(--rayon); color: var(--poste-texte); text-decoration: none;
+  font-size: 0.95rem; }
+nav a:hover { background: var(--poste-2); }
+nav a[aria-current="page"] { background: var(--poste-2); box-shadow: inset 3px 0 0 var(--voie); font-weight: 600; }
+.poste footer { margin-top: auto; font-size: 0.8rem; color: var(--poste-texte-2); border-top: 1px solid var(--poste-filet);
+  padding-top: 14px; }
+.poste footer p { margin: 0 0 6px; }
+
+main { padding: 0 48px 80px; max-width: 1240px; width: 100%; }
+.bandeau { margin: 0 -48px 36px; padding: 10px 48px; background: var(--page-2); color: var(--encre-2); font-size: 0.88rem;
+  border-bottom: 1px solid var(--filet); }
+.bandeau strong { color: var(--encre); font-weight: 600; }
+
+section.ecran { display: none; }
+section.ecran.actif { display: block; }
+h1 { font-size: 2.35rem; line-height: 1.15; margin: 0 0 10px; font-weight: 700; letter-spacing: -0.01em; }
+h2.titre { font-size: 1.45rem; margin: 40px 0 12px; font-weight: 700; }
+h3 { font-size: 1.05rem; margin: 26px 0 10px; font-weight: 600; }
+.chapeau { color: var(--encre-2); font-size: 1.06rem; max-width: 74ch; margin: 0 0 28px; }
+.note { color: var(--encre-2); font-size: 0.88rem; margin: 10px 0 0; max-width: 90ch; }
+
+.grille-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+.grille-console { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px; align-items: start; }
+
+/* --- contrôles --------------------------------------------------------------------------------- */
+.segments { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 14px 14px 0; }
+.segments button { font: inherit; font-size: 0.93rem; border: 1px solid var(--filet); border-radius: var(--rayon);
+  background: var(--carte); color: var(--encre); padding: 6px 13px; cursor: pointer; }
+.segments button:hover { border-color: #9fb0a7; }
+.segments button[aria-pressed="true"] { background: #dfece6; border-color: var(--primaire); color: var(--primaire); font-weight: 600; }
+.etiquette { display: block; font-size: 0.88rem; color: var(--encre-2); margin: 0 0 5px; }
+.commandes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 18px; margin: 0 0 8px; }
+.bouton { font: inherit; font-weight: 600; font-size: 0.93rem; border: 0; border-radius: var(--rayon); background: var(--poste);
+  color: #fff; padding: 8px 16px; cursor: pointer; margin: 0 0 14px; }
+.bouton:hover { background: #33473c; }
+
+/* --- chiffres ---------------------------------------------------------------------------------- */
+.chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 26px; margin: 18px 0 8px; }
+.chiffre span { display: block; font-size: 0.86rem; color: var(--encre-2); }
+.chiffre strong { display: block; font-size: 2rem; line-height: 1.2; font-weight: 600; }
+.chiffres.grands .chiffre strong { font-size: 2.5rem; }
+.chiffre small { display: block; font-size: 0.8rem; color: var(--encre-3); line-height: 1.35; margin-top: 2px; }
+
+.verdict { padding: 12px 16px; border-radius: var(--rayon); margin: 0 0 6px; font-size: 1rem; border-left: 4px solid; }
+.verdict.ok { background: #e3f0e9; border-color: var(--ok); }
+.verdict.refus { background: #f8ecd9; border-color: var(--refus); }
+.verdict.erreur { background: #f7e2e0; border-color: var(--erreur); }
+
+.fiche { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 7px 16px; font-size: 0.94rem; }
+.fiche dt { color: var(--encre-2); }
+.fiche dd { margin: 0; }
+.requete { background: var(--carte); border: 1px solid var(--filet); border-radius: var(--rayon); padding: 12px 14px;
+  margin: 0 0 14px; }
+
+.pastille { display: inline-block; padding: 2px 9px; border-radius: 4px; color: #fff; font-size: 0.85rem; font-weight: 600;
+  margin: 0 5px 5px 0; }
+
+/* --- tableaux ---------------------------------------------------------------------------------- */
+.tableau { overflow-x: auto; border: 1px solid var(--filet); border-radius: var(--rayon); background: var(--carte); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th { text-align: left; font-weight: 500; color: var(--encre-2); background: #f7f9f8; padding: 7px 10px;
+  border-bottom: 1px solid var(--filet); vertical-align: bottom; }
+td { padding: 6px 10px; border-bottom: 1px solid var(--filet-2); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: right; }
+td.base { border-left: 4px solid transparent; white-space: nowrap; }
+td.code { font-family: var(--mono); font-size: 0.8rem; }
+td.arbre { font-family: var(--mono); font-size: 0.82rem; white-space: pre; }
+tr.echec td { color: var(--erreur); }
+
+details { border: 1px solid var(--filet); border-radius: var(--rayon); background: var(--carte); padding: 10px 14px; margin: 18px 0 0; }
+summary { cursor: pointer; color: var(--encre-2); }
+
+/* --- graphes ----------------------------------------------------------------------------------- */
+.graphe { margin: 14px 0 6px; }
+.graphe h4 { margin: 0; font-size: 0.95rem; font-weight: 600; }
+.graphe p.sous { margin: 0; color: var(--encre-2); font-size: 0.85rem; }
+.legende { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 2px; font-size: 0.85rem; color: var(--encre); }
+.legende i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+svg.trace text { font-family: "Overpass", sans-serif; }
+svg .axe text { fill: var(--encre-2); font-size: 12px; }
+svg .grille line { stroke: #e3e8e5; }
+svg .domaine { stroke: #b9c3bd; }
+.bulle { position: fixed; pointer-events: none; z-index: 10; background: var(--poste); color: var(--poste-texte);
+  font-size: 0.84rem; line-height: 1.4; padding: 7px 10px; border-radius: 4px; max-width: 320px; opacity: 0;
+  transition: opacity 0.08s; white-space: pre-line; }
+.bulle.visible { opacity: 1; }
+[data-bulle] { cursor: default; }
+
+/* --- panneaux du poste ------------------------------------------------------------------------- */
+.panneau-cadre { margin: 22px 0 8px; }
+svg.panneau { display: block; border-radius: 6px; }
+.panneau-cadre.anime .voie { stroke-dasharray: 1; stroke-dashoffset: 1; animation: allumer 0.22s ease-out forwards; }
+.panneau-cadre.anime .station { opacity: 0.35; animation: apparaitre 0.25s ease-out forwards; }
+@keyframes allumer { to { stroke-dashoffset: 0; } }
+@keyframes apparaitre { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .panneau-cadre.anime .voie, .panneau-cadre.anime .station { animation: none; stroke-dashoffset: 0; opacity: 1; }
+}
+
+.lecture { display: flex; align-items: center; gap: 14px; margin: 6px 0 10px; color: var(--encre-2); font-size: 0.9rem; }
+.lecture .barre { flex: 1; max-width: 360px; height: 4px; background: var(--filet); border-radius: 2px; overflow: hidden; }
+.lecture .barre i { display: block; height: 100%; width: 0; background: var(--voie); }
+
+/* --- petits écrans ----------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .cadre { grid-template-columns: 1fr; }
+  .poste { position: static; height: auto; padding: 16px 18px; gap: 12px; }
+  nav { display: flex; gap: 6px; overflow-x: auto; }
+  nav h2 { display: none; }
+  nav ul { display: flex; margin: 0; gap: 4px; }
+  nav a { white-space: nowrap; }
+  .poste footer { display: none; }
+  main { padding: 0 18px 60px; }
+  .bandeau { margin: 0 -18px 24px; padding: 10px 18px; }
+  .grille-2, .grille-console { grid-template-columns: 1fr; gap: 10px; }
+  h1 { font-size: 1.9rem; }
+  .panneau-cadre { overflow-x: auto; }
+  td.code { overflow-wrap: anywhere; min-width: 12rem; }
+  svg.panneau { min-width: 720px; }
+  .chiffre strong, .chiffres.grands .chiffre strong { font-size: 1.6rem; }
+}

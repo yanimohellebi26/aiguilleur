@@ -1,0 +1,8 @@
+HMGET aiguilleur:modele:boree-code fournisseur_id statut prix_mixte fenetre_contexte secours
+ZRANGE aiguilleur:idx:modeles:actifs:code:prix 0 2 WITHSCORES
+SINTER aiguilleur:idx:modeles:tache:code aiguilleur:idx:modeles:tache:raisonnement
+HGETALL aiguilleur:budget:donnees:2026-12
+ZRANGE aiguilleur:classement:modeles:appels:2026-12-11 0 2 REV WITHSCORES
+TTL aiguilleur:classement:modeles:appels:2026-12-11
+LRANGE aiguilleur:recents:appels 0 0
+exit

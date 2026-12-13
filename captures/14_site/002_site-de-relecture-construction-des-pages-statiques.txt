@@ -1,0 +1,12 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur vitrine construire
+  aiguille.svg                                          0.3 Kio
+  app.js                                               46.3 Kio
+  donnees.js                                          204.4 Kio
+  index.html                                            5.0 Kio
+  polices/LICENCE-OFL.txt                               4.4 Kio
+  polices/overpass-latin-wght-normal.woff2             38.5 Kio
+  polices/overpass-mono-latin-wght-normal.woff2        21.5 Kio
+  style.css                                            10.0 Kio
+  vercel.json                                           0.4 Kio
+site construit : site/dist, 9 fichiers, 331 Kio ; contrôle : aucune clé d'API, aucune adresse, aucun secret
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

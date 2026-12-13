@@ -1,0 +1,42 @@
+# Démonstration des connecteurs sans aucun appel payant : deux fournisseurs « réels » qui sont en
+# fait le faux fournisseur local (./aiguilleur faux-fournisseur), un par protocole. Tarifs fictifs.
+#
+#   ./aiguilleur faux-fournisseur --port 9100 &
+#   ./aiguilleur connecteurs inscrire --fichier config/connecteurs.demo.toml --app assistant-support
+#   AIGUILLEUR_CONNECTEURS=config/connecteurs.demo.toml AIGUILLEUR_CLE_LOCAL=cle-locale-de-demonstration \
+#       ./aiguilleur appel --modele local-chat
+
+[[fournisseur]]
+id = "local-openai"
+nom = "Serveur local (Chat Completions)"
+protocole = "openai"
+adresse = "http://127.0.0.1:9100/v1"
+variable_cle = "AIGUILLEUR_CLE_LOCAL"
+region = "poste local"
+delai = 5
+
+  [[fournisseur.modele]]
+  id = "local-chat"
+  nom = "Local Chat"
+  taches = ["dialogue", "resume"]
+  qualite = 55
+  secours = ["local-messages", "aquilon-moyen"]
+  prix_entree = "0.20"
+  prix_sortie = "0.80"
+
+[[fournisseur]]
+id = "local-anthropic"
+nom = "Serveur local (Messages)"
+protocole = "anthropic"
+adresse = "http://127.0.0.1:9100/v1"
+variable_cle = "AIGUILLEUR_CLE_LOCAL"
+region = "poste local"
+delai = 5
+
+  [[fournisseur.modele]]
+  id = "local-messages"
+  nom = "Local Messages"
+  taches = ["dialogue", "resume"]
+  qualite = 60
+  prix_entree = "0.25"
+  prix_sortie = "1.00"

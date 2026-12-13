@@ -1,0 +1,14 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ node outils/capture_web.mjs --
+url https://aiguilleur-indol.vercel.app --scenario scripts/sessions/site.json --groupe 15_mise_en_li
+gne
+capture : captures/15_mise_en_ligne/004_site-vue-d-ensemble-architecture-et-appel-rejoue-s.png
+capture : captures/15_mise_en_ligne/005_site-console-appel-servi-par-un-fournisseur.png
+capture : captures/15_mise_en_ligne/006_site-console-la-meme-requete-servie-par-le-cache.png
+capture : captures/15_mise_en_ligne/007_site-console-repli-pendant-une-panne-du-fournisseu.png
+capture : captures/15_mise_en_ligne/008_site-laboratoire-arret-apres-l-intention-et-appels.png
+capture : captures/15_mise_en_ligne/009_site-trafic-rejoue-panne-d-un-fournisseur-en-cours.png
+capture : captures/15_mise_en_ligne/010_site-historique-et-couts.png
+capture : captures/15_mise_en_ligne/011_site-catalogue-et-classements.png
+capture : captures/15_mise_en_ligne/012_site-traces-d-agents.png
+capture : captures/15_mise_en_ligne/013_site-essais-de-charge.png
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

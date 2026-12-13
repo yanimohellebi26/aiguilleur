@@ -1,0 +1,48 @@
+Connected to Test Cluster at 127.0.0.1:9042
+[cqlsh 6.2.0 | Cassandra 5.0.9 | CQL spec 3.4.7 | Native protocol v5]
+Use HELP for help.
+cqlsh> USE aiguilleur;
+cqlsh:aiguilleur> SELECT appel_id, modele_servi, statut, tokens_sortie, cout FROM appels_par_applica
+tion_jour WHERE app_id = 'sql-copilote' AND jour = '2026-12-11' LIMIT 4;
+
+ appel_id                             | modele_servi | statut | tokens_sortie | cout
+--------------------------------------+--------------+--------+---------------+----------
+ 6bdb7e40-f5b6-11f1-a88d-0c7201000001 |   boree-code |     ok |           396 | 0.002729
+ 8374b4a0-f5b5-11f1-831f-0c7201000001 |   boree-code |     ok |           156 | 0.003168
+ 39021892-f5a9-11f1-af9c-0c7201000001 |   boree-code |     ok |           700 | 0.005436
+ 9c9c30c4-f5a2-11f1-b12a-0c7201000001 |   boree-code |     ok |            79 | 0.001558
+
+(4 rows)
+cqlsh:aiguilleur> SELECT app_id, erreur FROM appels_par_modele_jour WHERE modele_id = 'aquilon-moyen
+' AND jour = '2026-12-11' AND statut = 'erreur';
+
+ app_id             | erreur
+--------------------+----------------------------------------------------
+ copilote-redaction | aucun fournisseur disponible (aquilon-moyen:echec)
+ copilote-redaction | aucun fournisseur disponible (aquilon-moyen:echec)
+ copilote-redaction | aucun fournisseur disponible (aquilon-moyen:echec)
+ copilote-redaction | aucun fournisseur disponible (aquilon-moyen:echec)
+
+(4 rows)
+cqlsh:aiguilleur> SELECT jour, app_id, modele_id, appels, cout FROM usage_par_equipe_mois WHERE equi
+pe_id = 'donnees' AND mois = '2026-12' LIMIT 5;
+
+ jour       | app_id              | modele_id      | appels | cout
+------------+---------------------+----------------+--------+----------
+ 2026-12-12 | extracteur-factures | aquilon-vision |     22 | 0.090948
+ 2026-12-12 | extracteur-factures |   ceres-vision |     73 | 0.269152
+ 2026-12-12 | extracteur-factures |  dedale-vision |      3 | 0.016793
+ 2026-12-12 |     qualite-donnees |    ceres-flash |      4 | 0.002431
+ 2026-12-12 |     qualite-donnees |        eole-70 |      5 | 0.003592
+
+(5 rows)
+cqlsh:aiguilleur> SELECT modeles_autorises, preferences['tache'] AS tache, writetime(quota_par_minut
+e) FROM applications WHERE app_id = 'sql-copilote';
+
+ modeles_autorises                           | tache | writetime(quota_par_minute)
+---------------------------------------------+-------+-----------------------------
+ {'boree-code', 'eole-code', 'fortuna-code'} |  code |            1797111025725374
+
+(1 rows)
+cqlsh:aiguilleur> exit
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

@@ -1,0 +1,5 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ docker ps --filter name=aiguil
+leur- --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+NAMES              IMAGE         STATUS              PORTS
+aiguilleur-redis   redis:8.0.0   Up About a minute   127.0.0.1:6380->6379/tcp
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

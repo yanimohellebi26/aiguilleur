@@ -1,0 +1,107 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur scenario S1
+
+== S1. Premier appel : contrôle dans Redis, fournisseur, trace dans Cassandra ==
+  L'application assistant-support (équipe support) appelle le modèle aquilon-moyen. Le profil de
+  sa clé a été retiré du cache pour montrer un tout premier passage.
+
+-- Trace du premier appel : la base sollicitée, l'opération, sa durée
+   1  Redis       HGETALL aiguilleur:cle:01307bc2…                                          0,15 ms
+                  → absent du cache
+   2  Cassandra   SELECT … FROM cles_api WHERE empreinte = ? ; SELECT … FROM                2,83 ms
+                  applications WHERE app_id = ?
+                  → application assistant-support, clé active
+   3  Redis       HSET aiguilleur:cle:01307bc2… … ; SADD …:app:<id>:modeles … ; EXPIRE      0,45 ms
+                  300
+                  → profil mis en cache
+   4  Redis       INCR aiguilleur:quota:01307bc2…:29951851 ; EXPIRE 120                     0,10 ms
+                  → 1 appel(s) dans la fenêtre, quota 120
+   5  Redis       SISMEMBER aiguilleur:app:assistant-support:modeles aquilon-moyen          0,07 ms
+                  → modèle autorisé
+   6  Redis       HGETALL aiguilleur:modele:aquilon-moyen                                   0,11 ms
+                  → fiche lue (cache), tarif 0,40 / 1,60 € par million de tokens
+   7  Redis       GET aiguilleur:cache:gen:aquilon-moyen ; GET …:cache:rep:<empreinte de    0,16 ms
+                  la requête>
+                  → pas de réponse en cache (génération 0)
+   8  Redis       HGETALL des fiches de repli ; SISMEMBER (autorisés)                       0,28 ms
+                  → chaîne d'essai : aquilon-moyen → ceres-flash
+   9  Redis       WATCH aiguilleur:budget:support:2026-12 ; HMGET plafond engage ; MULTI    0,51 ms
+                  ; HINCRBY engage 806 ; ZADD …:appels:en_cours ; EXEC
+                  → 0,000806 € réservés en 1 tentative(s) ; engagé 2,078136 € sur 8,000000 €
+  10  Cassandra   INSERT INTO appels_par_id (…, statut) VALUES (…, 'en_cours') USING TTL    0,79 ms
+                  86400
+                  → intention 61e79b2c-f673-11f1-bf73-28d043033281 écrite
+  11  Redis       TTL aiguilleur:fournisseur:aquilon:suspendu                               0,17 ms
+                  → fournisseur disponible
+  12  Fournisseur appel de aquilon-moyen chez aquilon (simulé)                              0,29 ms
+                  → 814 + 53 tokens, 744 ms (durée simulée)
+  13  Redis       DEL aiguilleur:fournisseur:aquilon:echecs                                 0,08 ms
+                  → compteur d'échecs remis à zéro
+  14  Cassandra   INSERT INTO appels_par_application_jour, appels_par_modele_jour,          2,61 ms
+                  appels_par_id ; UPDATE appels_par_id USING TTL 604800 SET prompt,
+                  reponse
+                  → 4 écriture(s), statut « ok », coût 0,000410 €
+  15  Redis       MULTI ; HINCRBY budget engage (coût réel − réservé) ; ZREM                0,41 ms
+                  …:appels:en_cours ; ZINCRBY ×4 classements ; HINCRBY stats ; LPUSH +
+                  LTRIM flux ; SET …:cache:rep:… EX 3600 ; EXEC
+                  → budget soldé : 0,000806 € réservés, 0,000410 € réels ; réponse mise en cache
+   SERVI   modèle aquilon-moyen · 814 + 53 tokens · coût 0,000410 € · modèle : 744 ms (simulé)
+  passerelle et bases : 9,2 ms · quota restant : 119 · budget restant : 5,922260 €
+
+-- État des deux bases après l'appel
+  base       où                               contenu
+
+  ─────────  ───────────────────────────────  ──────────────────────────────────────────────────────
+──
+  Cassandra  appels_par_id                    statut ok · modèle aquilon-moyen · 814 + 53 tokens ·
+                                              coût 0,000410 € · texte conservé encore 604800 s
+  Cassandra  appels_par_application_jour      1 ligne dans la partition (assistant-support,
+                                              2026-12-12) : statut ok
+  Cassandra  appels_par_modele_jour           1 ligne dans la partition (aquilon-moyen, 2026-12-12)
+  Redis      aiguilleur:budget:support:2026-  engagé 2,077740 € sur 8,000000 € · 1 appel(s) soldé(s)
+             12
+  Redis      aiguilleur:appels:en_cours       aucun marqueur pour cet appel : la réservation est
+                                              soldée
+  Redis      aiguilleur:quota:<clé>:<fenêtre  1 appel(s) dans la fenêtre · expire dans 120 s
+             >
+  Redis      aiguilleur:recents:appels        en tête : assistant-support · aquilon-moyen · ok
+
+-- Appel suivant de la même application : le profil vient du cache
+   1  Redis       HGETALL aiguilleur:cle:01307bc2…                                          0,11 ms
+                  → profil trouvé dans le cache
+   2  Redis       INCR aiguilleur:quota:01307bc2…:29951851 ; EXPIRE 120                     0,24 ms
+                  → 2 appel(s) dans la fenêtre, quota 120
+   3  Redis       SISMEMBER aiguilleur:app:assistant-support:modeles aquilon-moyen          0,16 ms
+                  → modèle autorisé
+   4  Redis       HGETALL aiguilleur:modele:aquilon-moyen                                   0,15 ms
+                  → fiche lue (cache), tarif 0,40 / 1,60 € par million de tokens
+   5  Redis       GET aiguilleur:cache:gen:aquilon-moyen ; GET …:cache:rep:<empreinte de    0,34 ms
+                  la requête>
+                  → pas de réponse en cache (génération 0)
+   6  Redis       HGETALL des fiches de repli ; SISMEMBER (autorisés)                       0,41 ms
+                  → chaîne d'essai : aquilon-moyen → ceres-flash
+   7  Redis       WATCH aiguilleur:budget:support:2026-12 ; HMGET plafond engage ; MULTI    0,27 ms
+                  ; HINCRBY engage 806 ; ZADD …:appels:en_cours ; EXEC
+                  → 0,000806 € réservés en 1 tentative(s) ; engagé 2,078546 € sur 8,000000 €
+   8  Cassandra   INSERT INTO appels_par_id (…, statut) VALUES (…, 'en_cours') USING TTL    0,38 ms
+                  86400
+                  → intention 61e953d6-f673-11f1-bf73-28d043033281 écrite
+   9  Redis       TTL aiguilleur:fournisseur:aquilon:suspendu                               0,09 ms
+                  → fournisseur disponible
+  10  Fournisseur appel de aquilon-moyen chez aquilon (simulé)                              0,10 ms
+                  → 815 + 100 tokens, 1273 ms (durée simulée)
+  11  Redis       DEL aiguilleur:fournisseur:aquilon:echecs                                 0,06 ms
+                  → compteur d'échecs remis à zéro
+  12  Cassandra   INSERT INTO appels_par_application_jour, appels_par_modele_jour,          1,18 ms
+                  appels_par_id ; UPDATE appels_par_id USING TTL 604800 SET prompt,
+                  reponse
+                  → 4 écriture(s), statut « ok », coût 0,000486 €
+  13  Redis       MULTI ; HINCRBY budget engage (coût réel − réservé) ; ZREM                0,37 ms
+                  …:appels:en_cours ; ZINCRBY ×4 classements ; HINCRBY stats ; LPUSH +
+                  LTRIM flux ; SET …:cache:rep:… EX 3600 ; EXEC
+                  → budget soldé : 0,000806 € réservés, 0,000486 € réels ; réponse mise en cache
+   SERVI   modèle aquilon-moyen · 815 + 100 tokens · coût 0,000486 € · modèle : 1273 ms (simulé)
+  passerelle et bases : 4,0 ms · quota restant : 118 · budget restant : 5,921774 €
+  Premier appel : 1 lecture Cassandra (la clé et son application), puis mise en cache du profil
+  pour 300 s. Appel suivant : aucune lecture Cassandra ; tous les contrôles se font dans Redis, et
+  Cassandra ne reçoit que les écritures du journal.
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

@@ -1,0 +1,13 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ bash -c 'for e in accueil cons
+ole laboratoire trafic historique catalogue traces charge; do
+                                                                          echo "$e : $(node outils/c
+onsole_chrome.mjs '"'"'http://127.0.0.1:8610/?'"'"'$e'"'"'#'"'"'$e | wc -l) message(s)"; done'
+accueil : 0 message(s)
+console : 0 message(s)
+laboratoire : 0 message(s)
+trafic : 0 message(s)
+historique : 0 message(s)
+catalogue : 0 message(s)
+traces : 0 message(s)
+charge : 0 message(s)
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

@@ -1,0 +1,6 @@
+point_d_arret,description,appels,arret_marqueurs,arret_engage_redis_micros,arret_depense_cassandra_micros,arret_ecart_micros,arret_lignes_appels_par_id,reprise_marqueurs,reprise_engage_redis_micros,reprise_depense_cassandra_micros,reprise_ecart_micros,reprise_lignes_appels_par_id,issue,du_aux_fournisseurs_micros,retenu_apres_reprise_micros,compte_en_trop_micros,reprise_ms_par_appel
+apres_reservation,"budget réservé dans Redis, rien encore dans Cassandra",30,30,16980,0,16980,30 aucune ligne,0,0,0,0,30 aucune ligne,30 réservation libérée,0,0,0,0.49
+apres_intention,"intention écrite dans Cassandra, fournisseur pas encore sollicité",30,30,16980,0,16980,30 en_cours,0,16980,16980,0,30 interrompu,30 consigné « interrompu »,0,16980,16980,1.93
+apres_fournisseur,"le fournisseur a répondu, rien n'est encore consigné",30,30,16980,0,16980,30 en_cours,0,16980,16980,0,30 interrompu,30 consigné « interrompu »,13854,16980,3126,2.21
+pendant_journal,consignation à moitié faite dans Cassandra,30,30,16980,13520,3460,30 en_cours,0,13520,13520,0,30 ok,30 consignation terminée,13520,13520,0,2.31
+apres_journal,"appel consigné dans Cassandra, budget pas encore soldé dans Redis",30,30,16950,12479,4471,30 ok,0,12479,12479,0,30 ok,30 budget soldé,12479,12479,0,0.84

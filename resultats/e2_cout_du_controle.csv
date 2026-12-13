@@ -1,0 +1,3 @@
+strategie,commandes,n,mediane_ms,p95_ms,moyenne_ms,min_ms,max_ms,ce_que_redis_garde_apres_320_appels
+fenêtre fixe,MULTI ; INCR ; EXPIRE ; EXEC,300,0.062,0.131,0.072,0.059,0.21,1 entier (STRING)
+fenêtre glissante,MULTI ; ZREMRANGEBYSCORE ; ZADD ; ZCARD ; EXPIRE ; EXEC,300,0.084,0.139,0.099,0.074,0.812,320 membres (ZSET)

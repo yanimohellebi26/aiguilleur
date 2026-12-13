@@ -1,0 +1,54 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur charge
+
+== Essais de charge de l'API, profil « complet » ==
+  banc : keyspace aiguilleur_charge, base Redis 13, préfixe charge ; 3 charges × 6 niveaux de
+  clients × 2 configurations du serveur, 10 s chacune
+
+-- Serveur : 1 processus uvicorn, port 49967
+  miss     1 client(s)     124.1 appels/s   client p95   10.38 ms   passerelle p50/p95/p99 6.91 / 9.25 / 10.55 ms   cache   0.0 %   refus 0  erreurs 0
+  miss     2 client(s)     210.0 appels/s   client p95   11.37 ms   passerelle p50/p95/p99 8.17 / 10.03 / 10.95 ms   cache   0.0 %   refus 0  erreurs 0
+  miss     4 client(s)     219.9 appels/s   client p95   22.04 ms   passerelle p50/p95/p99 15.71 / 19.54 / 22.08 ms   cache   0.0 %   refus 0  erreurs 0
+  miss     8 client(s)     213.5 appels/s   client p95   48.77 ms   passerelle p50/p95/p99 31.67 / 43.11 / 49.95 ms   cache   0.0 %   refus 0  erreurs 0
+  miss    16 client(s)     203.6 appels/s   client p95  108.59 ms   passerelle p50/p95/p99 66.07 / 93.58 / 109.46 ms   cache   0.0 %   refus 0  erreurs 0
+  miss    32 client(s)     202.4 appels/s   client p95  233.51 ms   passerelle p50/p95/p99 139.72 / 197.62 / 224.15 ms   cache   0.0 %   refus 0  erreurs 0
+  hit      1 client(s)     195.1 appels/s   client p95    7.28 ms   passerelle p50/p95/p99 4.18 / 6.20 / 7.36 ms   cache 100.0 %   refus 0  erreurs 0
+  hit      2 client(s)     462.0 appels/s   client p95    7.05 ms   passerelle p50/p95/p99 3.02 / 5.72 / 7.35 ms   cache 100.0 %   refus 0  erreurs 0
+  hit      4 client(s)     353.4 appels/s   client p95   14.82 ms   passerelle p50/p95/p99 9.35 / 12.19 / 13.82 ms   cache 100.0 %   refus 0  erreurs 0
+  hit      8 client(s)     337.6 appels/s   client p95   29.57 ms   passerelle p50/p95/p99 18.17 / 23.14 / 25.95 ms   cache 100.0 %   refus 0  erreurs 0
+  hit     16 client(s)     364.6 appels/s   client p95   55.94 ms   passerelle p50/p95/p99 33.25 / 39.97 / 44.09 ms   cache 100.0 %   refus 0  erreurs 0
+  hit     32 client(s)     388.0 appels/s   client p95  103.44 ms   passerelle p50/p95/p99 62.28 / 72.41 / 90.58 ms   cache 100.0 %   refus 0  erreurs 0
+  mixte    1 client(s)     156.4 appels/s   client p95    9.11 ms   passerelle p50/p95/p99 5.27 / 8.07 / 9.62 ms   cache  54.3 %   refus 0  erreurs 0
+  mixte    2 client(s)     254.5 appels/s   client p95   10.87 ms   passerelle p50/p95/p99 6.08 / 9.59 / 10.74 ms   cache  60.7 %   refus 0  erreurs 0
+  mixte    4 client(s)     286.9 appels/s   client p95   19.19 ms   passerelle p50/p95/p99 10.70 / 17.04 / 19.30 ms   cache  61.6 %   refus 0  erreurs 0
+  mixte    8 client(s)     291.4 appels/s   client p95   38.81 ms   passerelle p50/p95/p99 20.95 / 33.82 / 38.21 ms   cache  62.9 %   refus 0  erreurs 0
+  mixte   16 client(s)     295.1 appels/s   client p95   77.03 ms   passerelle p50/p95/p99 40.46 / 61.56 / 70.25 ms   cache  61.3 %   refus 0  erreurs 0
+  mixte   32 client(s)     304.1 appels/s   client p95  137.35 ms   passerelle p50/p95/p99 81.19 / 105.54 / 118.51 ms   cache  63.3 %   refus 0  erreurs 0
+
+-- Serveur : 4 processus uvicorn, port 53775
+  miss     1 client(s)     134.1 appels/s   client p95    9.77 ms   passerelle p50/p95/p99 6.26 / 8.73 / 10.57 ms   cache   0.0 %   refus 0  erreurs 0
+  miss     2 client(s)     353.0 appels/s   client p95    7.70 ms   passerelle p50/p95/p99 5.32 / 6.75 / 7.98 ms   cache   0.0 %   refus 0  erreurs 0
+  miss     4 client(s)     957.6 appels/s   client p95    6.56 ms   passerelle p50/p95/p99 3.27 / 5.78 / 7.34 ms   cache   0.0 %   refus 0  erreurs 0
+  miss     8 client(s)    1102.5 appels/s   client p95   15.12 ms   passerelle p50/p95/p99 4.90 / 13.83 / 18.04 ms   cache   0.0 %   refus 0  erreurs 0
+  miss    16 client(s)    1087.6 appels/s   client p95   26.30 ms   passerelle p50/p95/p99 11.72 / 24.75 / 35.74 ms   cache   0.0 %   refus 0  erreurs 0
+  miss    32 client(s)     897.8 appels/s   client p95   84.64 ms   passerelle p50/p95/p99 24.49 / 81.24 / 135.56 ms   cache   0.0 %   refus 0  erreurs 0
+  hit      1 client(s)     190.2 appels/s   client p95    7.24 ms   passerelle p50/p95/p99 4.13 / 6.09 / 7.18 ms   cache 100.0 %   refus 0  erreurs 0
+  hit      2 client(s)     516.0 appels/s   client p95    5.05 ms   passerelle p50/p95/p99 3.40 / 4.22 / 4.89 ms   cache 100.0 %   refus 0  erreurs 0
+  hit      4 client(s)    1536.9 appels/s   client p95    3.00 ms   passerelle p50/p95/p99 2.03 / 2.52 / 4.12 ms   cache 100.0 %   refus 0  erreurs 0
+  hit      8 client(s)    1992.8 appels/s   client p95    4.56 ms   passerelle p50/p95/p99 3.11 / 3.76 / 5.39 ms   cache 100.0 %   refus 0  erreurs 0
+  hit     16 client(s)    1972.0 appels/s   client p95   13.16 ms   passerelle p50/p95/p99 6.27 / 10.46 / 12.09 ms   cache 100.0 %   refus 0  erreurs 0
+  hit     32 client(s)    2037.2 appels/s   client p95   26.28 ms   passerelle p50/p95/p99 10.74 / 18.98 / 21.33 ms   cache 100.0 %   refus 0  erreurs 0
+  mixte    1 client(s)     155.2 appels/s   client p95    8.85 ms   passerelle p50/p95/p99 5.29 / 7.88 / 9.50 ms   cache  54.2 %   refus 0  erreurs 0
+  mixte    2 client(s)     382.0 appels/s   client p95    7.07 ms   passerelle p50/p95/p99 3.89 / 6.25 / 6.90 ms   cache  64.0 %   refus 0  erreurs 0
+  mixte    4 client(s)    1211.5 appels/s   client p95    5.06 ms   passerelle p50/p95/p99 2.20 / 4.26 / 6.48 ms   cache  66.6 %   refus 0  erreurs 0
+  mixte    8 client(s)    1572.0 appels/s   client p95    8.53 ms   passerelle p50/p95/p99 3.74 / 7.53 / 8.84 ms   cache  67.8 %   refus 0  erreurs 0
+  mixte   16 client(s)    1636.0 appels/s   client p95   20.57 ms   passerelle p50/p95/p99 6.67 / 17.80 / 24.93 ms   cache  67.9 %   refus 0  erreurs 0
+  mixte   32 client(s)    1623.1 appels/s   client p95   38.54 ms   passerelle p50/p95/p99 14.33 / 32.45 / 46.32 ms   cache  68.7 %   refus 0  erreurs 0
+
+-- Fichiers écrits (427 s)
+  resultats/charge_mesures.csv
+  resultats/charge_machine.json
+  resultats/charge_resume.md
+  resultats/figures/charge_debit.png
+  resultats/figures/charge_latence_client.png
+  resultats/figures/charge_duree_passerelle.png
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

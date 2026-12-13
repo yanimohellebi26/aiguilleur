@@ -1,0 +1,4 @@
+configuration,mesures,mediane_ms,p95_ms,par_seconde,ecriture_apres_1s_ms,lecture_apres_1s_ms,ecriture_apres_5s_ms,lecture_apres_5s_ms
+aucune persistance,3000,0.0308,0.045,29774,0.411,0.386,0.451,0.409
+"AOF, fsync par seconde",3000,0.0331,0.0475,27629,3.476,0.415,1.498,0.245
+"AOF, fsync par écriture",3000,1.3067,1.5625,734,6.085,0.364,2.898,0.313

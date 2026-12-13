@@ -1,0 +1,61 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ ./aiguilleur scenario S9
+
+== S9. Arrêt brutal de la passerelle au milieu d'un appel ==
+  Un appel écrit dans les deux bases, dans cet ordre : réservation du budget (Redis), intention
+  (Cassandra), appel du fournisseur, journal (Cassandra), solde (Redis). On arrête la passerelle à
+  chacun des cinq points intermédiaires, on regarde ce qui reste, puis on lance la réconciliation.
+
+-- 1. Arrêt « apres_reservation » : budget réservé dans Redis, rien encore dans Cassandra
+  où                                      après l'arrêt  après la réconciliation
+  ──────────────────────────────────────  ─────────────  ───────────────────────
+  Redis      marqueur d'appel en cours    présent        absent
+  Redis      budget engagé par cet appel  0,000766 €     0,000000 €
+  Cassandra  appels_par_id                aucune ligne   aucune ligne
+  Cassandra  appels_par_application_jour  aucune ligne   aucune ligne
+  → aucune trace dans Cassandra → réservation de 0,000766 € libérée
+
+-- 2. Arrêt « apres_intention » : intention écrite dans Cassandra, fournisseur pas encore sollicité
+  où                                      après l'arrêt    après la réconciliation
+  ──────────────────────────────────────  ───────────────  ──────────────────────────────
+  Redis      marqueur d'appel en cours    présent          absent
+  Redis      budget engagé par cet appel  0,000766 €       0,000766 €
+  Cassandra  appels_par_id                statut en_cours  statut interrompu, coût
+                                                           0,000766 €
+  Cassandra  appels_par_application_jour  aucune ligne     statut interrompu
+  → issue inconnue → consigné « interrompu » au coût estimé 0,000766 €
+
+-- 3. Arrêt « apres_fournisseur » : le fournisseur a répondu, rien n'est encore consigné
+  où                                      après l'arrêt    après la réconciliation
+  ──────────────────────────────────────  ───────────────  ──────────────────────────────
+  Redis      marqueur d'appel en cours    présent          absent
+  Redis      budget engagé par cet appel  0,000766 €       0,000766 €
+  Cassandra  appels_par_id                statut en_cours  statut interrompu, coût
+                                                           0,000766 €
+  Cassandra  appels_par_application_jour  aucune ligne     statut interrompu
+  → issue inconnue → consigné « interrompu » au coût estimé 0,000766 €
+
+-- 4. Arrêt « pendant_journal » : consignation à moitié faite dans Cassandra
+  où                                      après l'arrêt    après la réconciliation
+  ──────────────────────────────────────  ───────────────  ──────────────────────────
+  Redis      marqueur d'appel en cours    présent          absent
+  Redis      budget engagé par cet appel  0,000766 €       0,000407 €
+  Cassandra  appels_par_id                statut en_cours  statut ok, coût 0,000407 €
+  Cassandra  appels_par_application_jour  statut ok        statut ok
+  → consignation inachevée → terminée (« ok », 0,000407 €), budget soldé
+
+-- 5. Arrêt « apres_journal » : appel consigné dans Cassandra, budget pas encore soldé dans Redis
+  où                                      après l'arrêt               après la réconciliation
+  ──────────────────────────────────────  ──────────────────────────  ──────────────────────────
+  Redis      marqueur d'appel en cours    présent                     absent
+  Redis      budget engagé par cet appel  0,000766 €                  0,000474 €
+  Cassandra  appels_par_id                statut ok, coût 0,000474 €  statut ok, coût 0,000474 €
+  Cassandra  appels_par_application_jour  statut ok                   statut ok
+  → déjà consigné « ok » → budget soldé au coût réel 0,000474 €
+
+-- Contrôle final
+  Écarts de catalogue : 0 · budgets en désaccord : 0 · réservations en attente : 0.
+  Dans les cinq cas, aucune dépense ne reste sans trace et aucune réservation ne reste bloquée :
+  le marqueur Redis dit quel appel est en suspens, la ligne Cassandra dit jusqu'où il était allé.
+  Quand l'issue est inconnue, l'appel est consigné « interrompu » au coût réservé : on préfère
+  compter trop que pas assez.
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

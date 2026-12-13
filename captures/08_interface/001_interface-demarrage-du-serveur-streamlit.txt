@@ -1,0 +1,10 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ timeout -s INT 600 ./aiguilleu
+r interface --port 8599 --sans-navigateur
+2026-12-12 22:48:49.888 Uvicorn server started on 127.0.0.1:8599
+
+  You can now view your Streamlit app in your browser.
+
+  URL: http://127.0.0.1:8599
+
+  Stopping...
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

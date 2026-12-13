@@ -1,0 +1,25 @@
+modeles,besoin,facon,echanges_avec_redis,modeles_qui_conviennent,reponse_identique,n,mediane_ms,p95_ms,moyenne_ms,min_ms,max_ms
+24,A,"sans index, fiche par fiche",25 allers-retours,8,oui,60,1.569,1.853,1.653,1.553,3.147
+24,A,"sans index, une transaction",2 allers-retours,8,oui,60,0.677,0.696,0.667,0.627,0.728
+24,A,intersection d'index,1 aller-retour,8,oui,60,0.134,0.15,0.137,0.127,0.271
+24,A,index combiné,1 aller-retour,8,oui,60,0.068,0.075,0.069,0.066,0.079
+24,B,"sans index, une transaction",2 allers-retours,1,oui,60,0.679,0.742,0.681,0.632,0.933
+24,B,intersection d'index,1 aller-retour,1,oui,60,0.177,0.194,0.18,0.168,0.222
+100,A,"sans index, fiche par fiche",101 allers-retours,26,oui,60,7.375,8.738,7.578,6.61,11.223
+100,A,"sans index, une transaction",2 allers-retours,26,oui,60,2.239,2.315,2.215,2.043,2.523
+100,A,intersection d'index,1 aller-retour,26,oui,60,0.119,0.134,0.121,0.113,0.151
+100,A,index combiné,1 aller-retour,26,oui,60,0.061,0.065,0.063,0.059,0.126
+100,B,"sans index, une transaction",2 allers-retours,2,oui,60,2.227,2.309,2.196,2.041,2.345
+100,B,intersection d'index,1 aller-retour,2,oui,60,0.212,0.229,0.214,0.204,0.249
+1000,A,"sans index, fiche par fiche",1001 allers-retours,342,oui,60,72.158,74.791,71.348,63.997,76.426
+1000,A,"sans index, une transaction",2 allers-retours,342,oui,60,20.047,20.909,20.082,19.223,22.175
+1000,A,intersection d'index,1 aller-retour,342,oui,60,0.24,0.261,0.242,0.218,0.273
+1000,A,index combiné,1 aller-retour,342,oui,60,0.07,0.078,0.071,0.068,0.08
+1000,B,"sans index, une transaction",2 allers-retours,50,oui,60,19.967,20.701,20.486,19.186,51.049
+1000,B,intersection d'index,1 aller-retour,50,oui,60,0.814,0.97,0.85,0.759,1.437
+10000,A,"sans index, fiche par fiche",10001 allers-retours,3225,oui,30,751.658,815.151,753.957,683.396,815.625
+10000,A,"sans index, une transaction",2 allers-retours,3225,oui,60,211.122,253.847,217.85,207.275,261.223
+10000,A,intersection d'index,1 aller-retour,3225,oui,60,1.328,1.477,1.337,1.165,2.029
+10000,A,index combiné,1 aller-retour,3225,oui,60,0.073,0.099,0.077,0.07,0.107
+10000,B,"sans index, une transaction",2 allers-retours,429,oui,60,209.819,250.121,216.291,206.525,257.857
+10000,B,intersection d'index,1 aller-retour,429,oui,60,3.812,4.129,3.897,3.574,5.548

@@ -1,0 +1,74 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ CLE=$(./aiguilleur cle --app assistant-support); e
+cho $CLE
+oct_assistant-support_457fd0535b4214e3
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ curl -s localhost:8400/sante | jq -c
+{"statut":"ok","keyspace":"aiguilleur","connecteurs":[],"redis":"ok","cassandra":"ok"}
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ curl -s localhost:8400/v1/models -H "Authorization
+: Bearer $CLE" | jq -r '.data[].id' | paste -sd ' '
+auto auto/dialogue auto/code auto/resume auto/extraction auto/traduction auto/raisonnement auto/vision aquilon-moyen aqu
+ilon-petit ceres-flash
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ Q=$(jq -nc --arg q "Comment changer mon adresse de
+ facturation ? ($(date +%T))" '{model: "aquilon-moyen", temperature: 0, messages: [{role: "user", content: $q}]}')
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ curl -s localhost:8400/v1/chat/completions -H "Aut
+horization: Bearer $CLE" -H "Content-Type: application/json" -d "$Q" | jq
+{
+  "id": "chatcmpl-9549d586f70211f19f5e28d043033281",
+  "object": "chat.completion",
+  "created": 1797172589,
+  "model": "aquilon-moyen",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "[Aquilon Moyen] Le premier point à retenir concerne le contexte fourni. Voici une réponse structurée
+ à la question posée. Dans le cas général, la démarche recommandée reste la même. Le premier point à retenir concerne le
+ contexte fourni. Un exemple concret permet de vérifier le raisonnement."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 14,
+    "completion_tokens": 61,
+    "total_tokens": 75
+  },
+  "aiguilleur": {
+    "appel_id": "9549d586-f702-11f1-9f5e-28d043033281",
+    "verdict": "servi",
+    "fournisseur": "aquilon",
+    "cout_eur": "0.000103",
+    "passerelle_ms": 22.1,
+    "latence_fournisseur_ms": 1153,
+    "essais": [
+      "aquilon-moyen"
+    ],
+    "quota_restant": 119,
+    "budget_restant_eur": "5.861978"
+  }
+}
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ curl -s localhost:8400/v1/chat/completions -H "Aut
+horization: Bearer $CLE" -H "Content-Type: application/json" -d "$Q" | jq -c '.aiguilleur | {verdict, appel_id, passerel
+le_ms}'
+{"verdict":"cache","appel_id":"9567548a-f702-11f1-9f5e-28d043033281","passerelle_ms":7.85}
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ curl -s localhost:8400/v1/chat/completions -H "Aut
+horization: Bearer oct_cle_inventee" -H "Content-Type: application/json" -d "$Q" -w '  HTTP %{http_code}\n'
+{"error":{"message":"clé d'API inconnue","type":"authentication_error","code":"invalid_api_key","param":null},"aiguilleu
+r":{"motif":"cle_inconnue"}}  HTTP 401
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ curl -s localhost:8400/v1/chat/completions -H "Aut
+horization: Bearer $CLE" -H "Content-Type: application/json" -d '{"model": "boree-penseur", "messages": [{"role": "user"
+, "content": "Bonjour"}]}' -w '  HTTP %{http_code}\n'
+{"error":{"message":"modèle non autorisé pour cette application","type":"permission_error","code":"modele_non_autorise",
+"param":null},"aiguilleur":{"motif":"modele_non_autorise"}}  HTTP 403
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ curl -sN localhost:8400/v1/chat/completions -H "Au
+thorization: Bearer $CLE" -H "Content-Type: application/json" -d '{"model": "auto", "stream": true, "messages": [{"role"
+: "user", "content": "Bonjour"}]}' | cut -c1-118
+data: {"id": "chatcmpl-95b4c0c6f70211f19f5e28d043033281", "object": "chat.completion.chunk", "created": 1797172589, "m
+
+data: {"id": "chatcmpl-95b4c0c6f70211f19f5e28d043033281", "object": "chat.completion.chunk", "created": 1797172589, "m
+
+data: [DONE]
+
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$
+exit
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$

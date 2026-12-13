@@ -1,0 +1,4 @@
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$ .venv/bin/python outils/notebo
+oks.py 02
+notebooks/02_redis_structures_et_mecanismes.ipynb  59 cellules dont 30 de code, 0 erreur(s), 12.9 s
+(base) yani@yani-Victus-by-HP-Gaming-Laptop-16-s0xxx:~/M2/bd/project$
