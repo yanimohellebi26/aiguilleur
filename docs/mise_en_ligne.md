@@ -52,7 +52,7 @@ Pour que les visiteurs envoient eux-mêmes des requêtes, il faut l'interface St
 | Redis | Redis Cloud (30 Mo) ou Upstash | créer une base, noter l'hôte, le port et le mot de passe ; TLS activé |
 | Interface | Streamlit Community Cloud | relier un dépôt GitHub qui contient le projet, désigner `interface/app.py`, coller les secrets |
 
-Streamlit Community Cloud déploie depuis un dépôt GitHub. Ce dépôt n'existe pas encore. Il reste à décider s'il sera public ou privé, et ce qu'il contiendra (pas `PLAN.md`).
+Streamlit Community Cloud déploie depuis un dépôt GitHub : ce sera le dépôt public https://github.com/yanimohellebi26/aiguilleur, branche `main`.
 
 ### Tout passe par des variables d'environnement
 
